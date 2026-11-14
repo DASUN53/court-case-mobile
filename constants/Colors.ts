@@ -1,6 +1,6 @@
 /**
  * Judicia Design System Tokens
- * Matches the luxury legal palette (matte black, warm gold, champagne, muted slate).
+ * Fully supports dynamic Light & Dark mode switching matching Figma specs.
  */
 
 export type ThemeMode = 'light' | 'dark';
@@ -20,6 +20,8 @@ export interface ThemeColors {
   accent: string;
   accentText: string;
   accentSoft: string;
+  buttonPrimary: string;
+  buttonPrimaryText: string;
   iconBadge: string;
   iconBadgeSelected: string;
   tint: string;
@@ -46,6 +48,8 @@ export const Colors: Record<ThemeMode, ThemeColors> = {
     accent: '#D4AD66',
     accentText: '#D4AD66',
     accentSoft: 'rgba(212, 173, 102, 0.15)',
+    buttonPrimary: '#D4AD66',
+    buttonPrimaryText: '#14120E',
     iconBadge: '#23211D',
     iconBadgeSelected: '#322A1A',
     tint: '#D4AD66',
@@ -56,24 +60,26 @@ export const Colors: Record<ThemeMode, ThemeColors> = {
     error: '#F87171',
   },
   light: {
-    text: '#181612',
-    textSecondary: '#625D54',
-    textMuted: '#847E73',
+    text: '#1C1917',
+    textSecondary: '#78716C',
+    textMuted: '#A8A29E',
     textOnAccent: '#FFFFFF',
-    background: '#FAF8F4',
+    background: '#FAF8F5',
     surface: '#FFFFFF',
-    surfaceElevated: '#F3EFE6',
-    surfaceSelected: '#FDF7EB',
-    border: '#E4DDD0',
-    borderSelected: '#B58B3B',
-    borderSubtle: '#EDE8DE',
-    accent: '#B58B3B',
+    surfaceElevated: '#FFFFFF',
+    surfaceSelected: '#FDFBF7',
+    border: '#E6E1D7',
+    borderSelected: '#C5A059',
+    borderSubtle: '#EFEAE1',
+    accent: '#9E772E',
     accentText: '#9E772E',
     accentSoft: 'rgba(181, 139, 59, 0.12)',
-    iconBadge: '#ECE7DC',
-    iconBadgeSelected: '#F5E8CD',
+    buttonPrimary: '#1C1917',
+    buttonPrimaryText: '#FFFFFF',
+    iconBadge: '#F5F2EB',
+    iconBadgeSelected: '#F7EEDB',
     tint: '#9E772E',
-    tabIconDefault: '#847E73',
+    tabIconDefault: '#9E9890',
     tabIconSelected: '#9E772E',
     success: '#16A34A',
     warning: '#D97706',
