@@ -1,24 +1,42 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useAppTheme } from '@/src/context/ThemeContext';
-import { JudiciaHeader } from '@/components/lawyer/JudiciaHeader';
+import { LawyerDashboardHeader } from '@/components/lawyer/LawyerDashboardHeader';
+import { UpNextHearingCard } from '@/components/lawyer/UpNextHearingCard';
+import { DashboardMetrics } from '@/components/lawyer/DashboardMetrics';
+import { AttentionSection } from '@/components/lawyer/AttentionSection';
+import { RecentMattersSection } from '@/components/lawyer/RecentMattersSection';
 
 export default function LawyerDashboardScreen() {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <JudiciaHeader />
-        <View style={styles.welcomeBanner}>
-          <Text style={[styles.greeting, { color: colors.textSecondary }]}>
-            Welcome back, Counsel
-          </Text>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>
-            Lawyer Dashboard
-          </Text>
-        </View>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}>
+        {/* Top Greeting & Actions */}
+        <LawyerDashboardHeader lawyerName="John Perera" initials="JP" />
+
+        {/* Date Subtitle */}
+        <Text style={[styles.dateText, { color: colors.textSecondary }]}>
+          MONDAY · 17 AUGUST 2026
+        </Text>
+
+        {/* Hero Card: Up Next Hearing */}
+        <UpNextHearingCard />
+
+        {/* 3 Metrics: Active matters, This week, Tasks due */}
+        <DashboardMetrics />
+
+        {/* Needs your attention: Urgent tasks & document alerts */}
+        <AttentionSection />
+
+        {/* Recent matters: Case list card & + New CTA */}
+        <RecentMattersSection />
       </ScrollView>
     </SafeAreaView>
   );
@@ -28,20 +46,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
-    paddingHorizontal: 20,
+  scrollContent: {
+    paddingHorizontal: 18,
+    paddingTop: 8,
     paddingBottom: 24,
   },
-  welcomeBanner: {
-    marginTop: 20,
-  },
-  greeting: {
-    fontSize: 14,
+  dateText: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 1.5,
+    marginTop: 4,
     marginBottom: 4,
-  },
-  headerTitle: {
-    fontFamily: 'serif',
-    fontSize: 26,
-    fontWeight: '700',
   },
 });
