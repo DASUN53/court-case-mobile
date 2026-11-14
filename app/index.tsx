@@ -22,7 +22,7 @@ export default function WelcomeScreen() {
 
   const handleContinue = () => {
     if (selectedRole === 'lawyer') {
-      router.replace('/(lawyer)/(tabs)');
+      router.push('/(auth)/login');
     } else {
       router.replace('/(client)/(tabs)');
     }
@@ -100,7 +100,17 @@ export default function WelcomeScreen() {
             </Text>
             <ArrowRight size={18} color={colors.textOnAccent} strokeWidth={2.4} />
           </TouchableOpacity>
+
+          {/* New to Judicia note */}
+          <Text style={[styles.noteText, { color: colors.textSecondary }]}>
+            New to Judicia? You can create your account on the next screen.
+          </Text>
         </View>
+
+        {/* Footer verification note */}
+        <Text style={[styles.footerNotice, { color: colors.textMuted }]}>
+          Attorneys-at-Law registered with the BASL are verified before access is approved.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -166,5 +176,16 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     fontSize: 16,
     fontWeight: '700',
+  },
+  noteText: {
+    fontSize: 12.5,
+    textAlign: 'center',
+    marginTop: 14,
+  },
+  footerNotice: {
+    fontSize: 11.5,
+    textAlign: 'center',
+    lineHeight: 16,
+    marginTop: 36,
   },
 });
