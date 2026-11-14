@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { LayoutDashboard, Briefcase, Calendar, MessageSquare } from 'lucide-react-native';
+import { Home, Briefcase, Calendar, MessageSquare, MoreHorizontal } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function LawyerTabsLayout() {
@@ -10,42 +10,61 @@ export default function LawyerTabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.tabIconSelected,
+        tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.tabIconDefault,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 60,
+          height: 64,
           paddingBottom: 8,
           paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 10.5,
+          fontWeight: '500',
         },
       }}>
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Dashboard',
-          tabBarIcon: ({ color, size }) => <LayoutDashboard size={size} color={color} />,
+          title: 'Home',
+          tabBarIcon: ({ color, size }) => <Home size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="cases"
         options={{
           title: 'Cases',
-          tabBarIcon: ({ color, size }) => <Briefcase size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Briefcase size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="calendar"
         options={{
           title: 'Calendar',
-          tabBarIcon: ({ color, size }) => <Calendar size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => <Calendar size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="messages"
         options={{
           title: 'Messages',
-          tabBarIcon: ({ color, size }) => <MessageSquare size={size} color={color} />,
+          tabBarBadge: '',
+          tabBarBadgeStyle: {
+            backgroundColor: '#E07567',
+            minWidth: 7,
+            height: 7,
+            borderRadius: 3.5,
+            top: 2,
+          },
+          tabBarIcon: ({ color, size }) => <MessageSquare size={20} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'More',
+          tabBarIcon: ({ color, size }) => <MoreHorizontal size={20} color={color} />,
         }}
       />
     </Tabs>
