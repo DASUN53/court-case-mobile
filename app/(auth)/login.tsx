@@ -89,11 +89,11 @@ export default function LawyerLoginScreen() {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={handleSignIn}
-              style={[styles.submitBtn, { backgroundColor: colors.accent }]}>
-              <Text style={[styles.submitText, { color: colors.textOnAccent }]}>
+              style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }]}>
+              <Text style={[styles.submitText, { color: colors.buttonPrimaryText }]}>
                 Sign in
               </Text>
-              <ArrowRight size={18} color={colors.textOnAccent} strokeWidth={2.4} />
+              <ArrowRight size={18} color={colors.buttonPrimaryText} strokeWidth={2.4} />
             </TouchableOpacity>
 
             {/* Create Account Link */}
