@@ -53,7 +53,23 @@ export default function WelcomeScreen() {
         </View>
 
         {/* Role Selection Box */}
-        <View style={[styles.roleSection, { borderTopColor: colors.borderSubtle }]}>
+        <View
+          style={[
+            styles.roleSection,
+            {
+              backgroundColor: isDark ? 'transparent' : '#FFFFFF',
+              borderColor: isDark ? colors.borderSubtle : colors.border,
+              borderWidth: isDark ? 0 : 1,
+              borderTopWidth: 1,
+              borderRadius: isDark ? 0 : 16,
+              padding: isDark ? 0 : 18,
+              paddingTop: 24,
+              shadowColor: '#000',
+              shadowOpacity: isDark ? 0 : 0.04,
+              shadowRadius: 12,
+              elevation: isDark ? 0 : 2,
+            },
+          ]}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Welcome to Judicia
           </Text>
@@ -94,11 +110,11 @@ export default function WelcomeScreen() {
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={handleContinue}
-            style={[styles.primaryButton, { backgroundColor: colors.accent }]}>
-            <Text style={[styles.primaryButtonText, { color: colors.textOnAccent }]}>
+            style={[styles.primaryButton, { backgroundColor: colors.buttonPrimary }]}>
+            <Text style={[styles.primaryButtonText, { color: colors.buttonPrimaryText }]}>
               {selectedRole === 'lawyer' ? 'Continue as Lawyer' : 'Continue as Client'}
             </Text>
-            <ArrowRight size={18} color={colors.textOnAccent} strokeWidth={2.4} />
+            <ArrowRight size={18} color={colors.buttonPrimaryText} strokeWidth={2.4} />
           </TouchableOpacity>
 
           {/* New to Judicia note */}
@@ -126,7 +142,7 @@ const styles = StyleSheet.create({
   },
   heroSection: {
     marginTop: 28,
-    marginBottom: 36,
+    marginBottom: 32,
   },
   categoryTag: {
     fontSize: 11,
@@ -147,8 +163,7 @@ const styles = StyleSheet.create({
     maxWidth: '92%',
   },
   roleSection: {
-    borderTopWidth: 1,
-    paddingTop: 28,
+    marginBottom: 12,
   },
   sectionTitle: {
     fontFamily: 'serif',
@@ -186,6 +201,6 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     textAlign: 'center',
     lineHeight: 16,
-    marginTop: 36,
+    marginTop: 28,
   },
 });

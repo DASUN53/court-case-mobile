@@ -17,7 +17,7 @@ export function RoleSelectCard({
   selected,
   onPress,
 }: RoleSelectCardProps) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
     <TouchableOpacity
@@ -26,7 +26,11 @@ export function RoleSelectCard({
       style={[
         styles.card,
         {
-          backgroundColor: selected ? colors.surfaceSelected : colors.surface,
+          backgroundColor: selected
+            ? colors.surfaceSelected
+            : isDark
+            ? colors.surface
+            : '#FFFFFF',
           borderColor: selected ? colors.borderSelected : colors.border,
         },
       ]}>
