@@ -1,24 +1,79 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppTheme } from '@/src/context/ThemeContext';
-import { JudiciaHeader } from '@/components/lawyer/JudiciaHeader';
+import { LawyerDashboardHeader } from '@/components/lawyer/LawyerDashboardHeader';
+import { LawyerProfileHeroCard } from '@/components/lawyer/LawyerProfileHeroCard';
+import { PracticeNavigationList } from '@/components/lawyer/PracticeNavigationList';
+import { PreviewClientButton } from '@/components/lawyer/PreviewClientButton';
 
 export default function MoreScreen() {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <JudiciaHeader />
-      <View style={styles.body}>
-        <Text style={[styles.title, { color: colors.text }]}>Settings & Tools</Text>
-      </View>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}>
+        {/* Top App Header */}
+        <LawyerDashboardHeader lawyerName="John Perera" initials="JP" />
+
+        <View style={styles.contentBody}>
+          {/* Eyebrow & Title */}
+          <Text style={[styles.eyebrow, { color: colors.accent }]}>
+            ACCOUNT & PRACTICE
+          </Text>
+          <Text style={[styles.title, { color: colors.text }]}>More</Text>
+
+          {/* Lawyer Profile Hero Card */}
+          <LawyerProfileHeroCard
+            name="John Perera"
+            role="Attorney-at-Law"
+            verifiedOrg="BASL verified"
+            chamber="Perera & Associates, Colombo 03"
+            initials="JP"
+          />
+
+          {/* Navigation Menu List */}
+          <PracticeNavigationList />
+
+          {/* Preview Client Experience Outlined Action */}
+          <PreviewClientButton />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 20 },
-  body: { marginTop: 20 },
-  title: { fontSize: 24, fontWeight: '700', fontFamily: 'serif' },
+  container: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 40,
+  },
+  contentBody: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  eyebrow: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 32,
+    fontFamily: 'serif',
+    fontWeight: '500',
+    marginBottom: 10,
+  },
 });
