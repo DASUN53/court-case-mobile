@@ -4,13 +4,13 @@ import { Home, Briefcase, Calendar, MessageSquare, MoreHorizontal } from 'lucide
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function LawyerTabsLayout() {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: isDark ? colors.accent : '#1C1917',
         tabBarInactiveTintColor: colors.tabIconDefault,
         tabBarStyle: {
           backgroundColor: colors.surface,
