@@ -1,9 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Clock, FileText, ChevronRight } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export function AttentionSection() {
+  const router = useRouter();
   const { colors } = useAppTheme();
 
   return (
@@ -11,7 +13,9 @@ export function AttentionSection() {
       {/* Section Header */}
       <View style={styles.headerRow}>
         <Text style={[styles.title, { color: colors.text }]}>Needs your attention</Text>
-        <TouchableOpacity activeOpacity={0.7}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => router.push('/(lawyer)/(tabs)/cases')}>
           <Text style={[styles.viewAll, { color: colors.accent }]}>View all</Text>
         </TouchableOpacity>
       </View>
@@ -19,7 +23,10 @@ export function AttentionSection() {
       {/* Tasks Box */}
       <View style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         {/* Task 1 */}
-        <TouchableOpacity activeOpacity={0.7} style={styles.taskItem}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => router.push('/(lawyer)/case-details/2026-145')}
+          style={styles.taskItem}>
           <View style={[styles.iconWrap, { backgroundColor: colors.iconBadge }]}>
             <Clock size={16} color={colors.accent} />
           </View>
@@ -39,7 +46,10 @@ export function AttentionSection() {
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
         {/* Task 2 */}
-        <TouchableOpacity activeOpacity={0.7} style={styles.taskItem}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => router.push('/(lawyer)/(tabs)/messages')}
+          style={styles.taskItem}>
           <View style={[styles.iconWrap, { backgroundColor: colors.iconBadge }]}>
             <FileText size={16} color={colors.accent} />
           </View>

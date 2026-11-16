@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 
 import { useAppTheme } from '@/src/context/ThemeContext';
 import { LawyerDashboardHeader } from '@/components/lawyer/LawyerDashboardHeader';
@@ -36,7 +37,19 @@ const INITIAL_MESSAGES: ChatMessageBubbleProps[] = [
 ];
 
 export default function LawyerMessagesScreen() {
+  const { client, caseNo } = useLocalSearchParams<{ client?: string; caseNo?: string }>();
   const { colors, isDark } = useAppTheme();
+
+  const recipientName = client || 'Sarah Fernando';
+  const recipientCase = caseNo || 'Case #2026/145';
+  const recipientInitials = client
+    ? client
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .substring(0, 2)
+        .toUpperCase()
+    : 'SF';
 
   const [messages, setMessages] = useState<ChatMessageBubbleProps[]>(INITIAL_MESSAGES);
   const [inputText, setInputText] = useState('');
@@ -67,9 +80,9 @@ export default function LawyerMessagesScreen() {
 
           {/* Recipient / Case Info Banner */}
           <ChatRecipientBanner
-            name="Sarah Fernando"
-            initials="SF"
-            caseNumber="Case #2026/145"
+            name={recipientName}
+            initials={recipientInitials}
+            caseNumber={recipientCase}
           />
 
           {/* Chat Stream */}
