@@ -1,23 +1,109 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useAppTheme } from '@/src/context/ThemeContext';
-import { JudiciaHeader } from '@/components/lawyer/JudiciaHeader';
+import { LawyerDashboardHeader } from '@/components/lawyer/LawyerDashboardHeader';
+import { ChatRecipientBanner } from '@/components/lawyer/ChatRecipientBanner';
+import {
+  ChatMessageBubble,
+  ChatMessageBubbleProps,
+} from '@/components/lawyer/ChatMessageBubble';
+import { ChatAttachmentCard } from '@/components/lawyer/ChatAttachmentCard';
+import { ChatMessageInputBar } from '@/components/lawyer/ChatMessageInputBar';
+
+const INITIAL_MESSAGES: ChatMessageBubbleProps[] = [
+  {
+    message: 'Good morning. The hearing has been confirmed for 18 August at 9:30 AM.',
+    timestamp: '9:12 AM',
+    isSender: false,
+  },
+  {
+    message:
+      'Thank you, Sarah. Please upload your proof of residence before Thursday.',
+    timestamp: '9:18 AM',
+    status: 'Delivered',
+    isSender: true,
+  },
+];
 
 export default function LawyerMessagesScreen() {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
+
+  const [messages, setMessages] = useState<ChatMessageBubbleProps[]>(INITIAL_MESSAGES);
+  const [inputText, setInputText] = useState('');
+
+  const handleSendMessage = () => {
+    if (!inputText.trim()) return;
+
+    const newMessage: ChatMessageBubbleProps = {
+      message: inputText.trim(),
+      timestamp: 'Just now',
+      status: 'Delivered',
+      isSender: true,
+    };
+
+    setMessages((prev) => [...prev, newMessage]);
+    setInputText('');
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <JudiciaHeader />
-        <View style={styles.headerSection}>
-          <Text style={[styles.title, { color: colors.text }]}>Messages</Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Client communications & case inquiries
-          </Text>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.keyboardView}>
+        <View style={styles.content}>
+          {/* Top Header */}
+          <LawyerDashboardHeader lawyerName="John Perera" initials="JP" />
+
+          {/* Recipient / Case Info Banner */}
+          <ChatRecipientBanner
+            name="Sarah Fernando"
+            initials="SF"
+            caseNumber="Case #2026/145"
+          />
+
+          {/* Chat Stream */}
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollStream}>
+            {/* Date Tag */}
+            <View style={styles.dateTagWrapper}>
+              <Text style={[styles.dateTag, { color: colors.textMuted }]}>
+                TODAY
+              </Text>
+            </View>
+
+            {/* Message Bubbles */}
+            {messages.map((item, index) => (
+              <ChatMessageBubble key={index} {...item} />
+            ))}
+
+            {/* Document Attachment Card */}
+            <ChatAttachmentCard
+              fileName="Notice of hearing.pdf"
+              fileSize="284 KB"
+              fileType="PDF"
+            />
+          </ScrollView>
+
+          {/* Sticky Bottom Message Input */}
+          <ChatMessageInputBar
+            value={inputText}
+            onChangeText={setInputText}
+            onSend={handleSendMessage}
+          />
         </View>
-      </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -26,21 +112,26 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  keyboardView: {
+    flex: 1,
+  },
   content: {
-    paddingHorizontal: 20,
-    paddingBottom: 24,
+    flex: 1,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
-  headerSection: {
-    marginTop: 20,
+  scrollStream: {
+    paddingTop: 4,
+    paddingBottom: 12,
   },
-  title: {
-    fontFamily: 'serif',
-    fontSize: 26,
+  dateTagWrapper: {
+    alignItems: 'center',
+    marginVertical: 12,
+  },
+  dateTag: {
+    fontSize: 10.5,
     fontWeight: '700',
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 14,
+    letterSpacing: 1.2,
   },
 });
-
