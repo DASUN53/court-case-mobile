@@ -101,7 +101,9 @@ export default function LawyerLoginScreen() {
               <Text style={[styles.registerText, { color: colors.textSecondary }]}>
                 New to Judicia?{' '}
               </Text>
-              <TouchableOpacity activeOpacity={0.7}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => router.push('/(auth)/register')}>
                 <Text style={[styles.registerLink, { color: colors.accent }]}>
                   Create an account
                 </Text>

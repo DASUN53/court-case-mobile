@@ -1,206 +1,158 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
-  ScrollView,
-  StatusBar,
+  Animated,
+  Dimensions,
+  Pressable,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Briefcase, Users, ArrowRight } from 'lucide-react-native';
+import { StatusBar } from 'expo-status-bar';
+import Svg, { Circle } from 'react-native-svg';
+import { JudiciaLogo } from '@/components/common/JudiciaLogo';
+import { JudiciaColors } from '@/constants/theme';
 
-import { useAppTheme } from '@/src/context/ThemeContext';
-import { JudiciaHeader } from '@/components/lawyer/JudiciaHeader';
-import { RoleSelectCard } from '@/components/lawyer/RoleSelectCard';
+const { width } = Dimensions.get('window');
 
-export default function WelcomeScreen() {
+export default function SplashScreen() {
   const router = useRouter();
-  const { colors, isDark } = useAppTheme();
-  const [selectedRole, setSelectedRole] = useState<'lawyer' | 'client'>('lawyer');
 
-  const handleContinue = () => {
-    if (selectedRole === 'lawyer') {
-      router.push('/(auth)/login');
-    } else {
-      router.replace('/(client)/(tabs)');
-    }
+  // Subtle entrance fade-in animation
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.96)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: 900,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 900,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // Auto navigate to onboarding after 2.2 seconds
+    const timer = setTimeout(() => {
+      router.replace('/onboarding' as any);
+    }, 2200);
+
+    return () => clearTimeout(timer);
+  }, [fadeAnim, scaleAnim, router]);
+
+  const handlePress = () => {
+    router.replace('/onboarding' as any);
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}>
-        {/* Top Header */}
-        <JudiciaHeader />
+    <Pressable style={styles.container} onPress={handlePress}>
+      <StatusBar style="light" />
 
-        {/* Hero Section */}
-        <View style={styles.heroSection}>
-          <Text style={[styles.categoryTag, { color: colors.accent }]}>
-            LEGAL PRACTICE, CLEARLY MANAGED
-          </Text>
+      {/* 1. Top-Right Gold Orbital Contour Lines */}
+      <View style={styles.topRightContours} pointerEvents="none">
+        <Svg width={260} height={260} viewBox="0 0 260 260">
+          <Circle
+            cx="240"
+            cy="20"
+            r="160"
+            stroke={JudiciaColors.goldPrimary}
+            strokeWidth="0.8"
+            strokeOpacity={0.25}
+            fill="none"
+          />
+          <Circle
+            cx="240"
+            cy="20"
+            r="210"
+            stroke={JudiciaColors.goldPrimary}
+            strokeWidth="0.6"
+            strokeOpacity={0.15}
+            fill="none"
+          />
+        </Svg>
+      </View>
 
-          <Text style={[styles.headline, { color: colors.text }]}>
-            Justice moves forward,{'\n'}one matter at a time.
-          </Text>
+      {/* 2. Bottom-Left Gold Orbital Contour Lines */}
+      <View style={styles.bottomLeftContours} pointerEvents="none">
+        <Svg width={260} height={260} viewBox="0 0 260 260">
+          <Circle
+            cx="20"
+            cy="240"
+            r="160"
+            stroke={JudiciaColors.goldPrimary}
+            strokeWidth="0.8"
+            strokeOpacity={0.25}
+            fill="none"
+          />
+          <Circle
+            cx="20"
+            cy="240"
+            r="210"
+            stroke={JudiciaColors.goldPrimary}
+            strokeWidth="0.6"
+            strokeOpacity={0.15}
+            fill="none"
+          />
+        </Svg>
+      </View>
 
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            A calm, connected space for Sri Lankan legal professionals and their clients.
-          </Text>
-        </View>
+      {/* 3. Center Luxury Judicia Emblem & Typography */}
+      <Animated.View
+        style={[
+          styles.centerContent,
+          {
+            opacity: fadeAnim,
+            transform: [{ scale: scaleAnim }],
+          },
+        ]}>
+        <JudiciaLogo variant="splash" size={160} />
+      </Animated.View>
 
-        {/* Role Selection Box */}
-        <View
-          style={[
-            styles.roleSection,
-            {
-              backgroundColor: isDark ? 'transparent' : '#FFFFFF',
-              borderColor: isDark ? colors.borderSubtle : colors.border,
-              borderWidth: isDark ? 0 : 1,
-              borderTopWidth: 1,
-              borderRadius: isDark ? 0 : 16,
-              padding: isDark ? 0 : 18,
-              paddingTop: 24,
-              shadowColor: '#000',
-              shadowOpacity: isDark ? 0 : 0.04,
-              shadowRadius: 12,
-              elevation: isDark ? 0 : 2,
-            },
-          ]}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>
-            Welcome to Judicia
-          </Text>
-          <Text style={[styles.sectionSubtitle, { color: colors.textSecondary }]}>
-            Choose how you'll use the app.
-          </Text>
-
-          {/* Cards Row */}
-          <View style={styles.cardsRow}>
-            <RoleSelectCard
-              title="I'm a Lawyer"
-              description="Manage cases, clients and hearings"
-              selected={selectedRole === 'lawyer'}
-              onPress={() => setSelectedRole('lawyer')}
-              icon={
-                <Briefcase
-                  size={19}
-                  color={selectedRole === 'lawyer' ? colors.accent : colors.textMuted}
-                />
-              }
-            />
-
-            <RoleSelectCard
-              title="I'm a Client"
-              description="Follow my case and contact counsel"
-              selected={selectedRole === 'client'}
-              onPress={() => setSelectedRole('client')}
-              icon={
-                <Users
-                  size={19}
-                  color={selectedRole === 'client' ? colors.accent : colors.textMuted}
-                />
-              }
-            />
-          </View>
-
-          {/* Primary Action Button */}
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleContinue}
-            style={[styles.primaryButton, { backgroundColor: colors.buttonPrimary }]}>
-            <Text style={[styles.primaryButtonText, { color: colors.buttonPrimaryText }]}>
-              {selectedRole === 'lawyer' ? 'Continue as Lawyer' : 'Continue as Client'}
-            </Text>
-            <ArrowRight size={18} color={colors.buttonPrimaryText} strokeWidth={2.4} />
-          </TouchableOpacity>
-
-          {/* New to Judicia note */}
-          <Text style={[styles.noteText, { color: colors.textSecondary }]}>
-            New to Judicia? You can create your account on the next screen.
-          </Text>
-        </View>
-
-        {/* Footer verification note */}
-        <Text style={[styles.footerNotice, { color: colors.textMuted }]}>
-          Attorneys-at-Law registered with the BASL are verified before access is approved.
+      {/* 4. Bottom Tagline */}
+      <View style={styles.footerContainer}>
+        <Text style={styles.footerText}>
+          Built for Sri Lanka's legal community
         </Text>
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: JudiciaColors.forestGreen,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 50,
   },
-  scrollContent: {
-    paddingHorizontal: 22,
-    paddingBottom: 32,
+  topRightContours: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
   },
-  heroSection: {
-    marginTop: 28,
-    marginBottom: 32,
+  bottomLeftContours: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
   },
-  categoryTag: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.8,
-    marginBottom: 16,
-  },
-  headline: {
-    fontFamily: 'serif',
-    fontSize: 32,
-    lineHeight: 40,
-    fontWeight: '600',
-    marginBottom: 16,
-  },
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 22,
-    maxWidth: '92%',
-  },
-  roleSection: {
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontFamily: 'serif',
-    fontSize: 22,
-    fontWeight: '600',
-    marginBottom: 6,
-  },
-  sectionSubtitle: {
-    fontSize: 14,
-    marginBottom: 20,
-  },
-  cardsRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 24,
-  },
-  primaryButton: {
-    height: 52,
-    borderRadius: 12,
-    flexDirection: 'row',
+  centerContent: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
   },
-  primaryButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
+  footerContainer: {
+    alignItems: 'center',
+    paddingBottom: 24,
   },
-  noteText: {
-    fontSize: 12.5,
-    textAlign: 'center',
-    marginTop: 14,
-  },
-  footerNotice: {
-    fontSize: 11.5,
-    textAlign: 'center',
-    lineHeight: 16,
-    marginTop: 28,
+  footerText: {
+    fontSize: 12,
+    letterSpacing: 1.2,
+    color: 'rgba(255, 255, 255, 0.65)',
+    fontWeight: '400',
   },
 });
