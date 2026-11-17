@@ -1,10 +1,17 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Briefcase, Calendar, MessageSquare, MoreHorizontal } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function LawyerTabsLayout() {
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
+
+  // Dynamically calculate bottom padding to elevate the tab bar above Android/iOS system navigation bar
+  const bottomInset = insets.bottom > 0 ? insets.bottom : (Platform.OS === 'android' ? 16 : 8);
+  const tabHeight = 56 + bottomInset;
 
   return (
     <Tabs
@@ -15,8 +22,9 @@ export default function LawyerTabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 64,
-          paddingBottom: 8,
+          borderTopWidth: 1,
+          height: tabHeight,
+          paddingBottom: bottomInset,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
