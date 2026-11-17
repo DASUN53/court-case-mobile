@@ -1,24 +1,43 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Sun, Moon, Bell } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
-interface LawyerDashboardHeaderProps {
+export interface LawyerDashboardHeaderProps {
   lawyerName?: string;
   initials?: string;
+  greeting?: string;
+}
+
+export function getTimeBasedGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) {
+    return 'GOOD MORNING';
+  } else if (hour >= 12 && hour < 17) {
+    return 'GOOD AFTERNOON';
+  } else if (hour >= 17 && hour < 21) {
+    return 'GOOD EVENING';
+  } else {
+    return 'GOOD NIGHT';
+  }
 }
 
 export function LawyerDashboardHeader({
   lawyerName = 'John Perera',
   initials = 'JP',
+  greeting,
 }: LawyerDashboardHeaderProps) {
   const { colors, isDark, toggleTheme } = useAppTheme();
+
+  const currentGreeting = useMemo(() => {
+    return greeting ? greeting.toUpperCase() : getTimeBasedGreeting();
+  }, [greeting]);
 
   return (
     <View style={styles.container}>
       {/* Left: Greeting & Name */}
       <View style={styles.leftCol}>
-        <Text style={[styles.greeting, { color: colors.accent }]}>GOOD MORNING</Text>
+        <Text style={[styles.greeting, { color: colors.accent }]}>{currentGreeting}</Text>
         <Text style={[styles.name, { color: colors.text }]}>{lawyerName}</Text>
       </View>
 
