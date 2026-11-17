@@ -56,11 +56,7 @@ export default function MoreScreen() {
         );
         break;
       case 'settings':
-        Alert.alert(
-          'Profile & Settings',
-          'Attorney John Perera\nSenior Partner · Civil & Commercial Litigation\nSecurity: Two-Factor Authentication Active',
-          [{ text: 'Done' }]
-        );
+        router.push('/(lawyer)/profile');
         break;
       default:
         if (item.route) {
@@ -70,11 +66,7 @@ export default function MoreScreen() {
   };
 
   const handleProfilePress = () => {
-    Alert.alert(
-      'Counsel Profile',
-      'John Perera, Attorney-at-Law\nAdmitted to the Supreme Court of Sri Lanka\nMember of the Bar Association of Sri Lanka (BASL)',
-      [{ text: 'Dismiss', style: 'cancel' }]
-    );
+    router.push('/(lawyer)/profile');
   };
 
   return (

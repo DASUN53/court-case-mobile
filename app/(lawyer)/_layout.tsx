@@ -9,6 +9,7 @@ export default function LawyerLayout() {
         name="case-details/[id]"
         options={{ headerShown: true, title: 'Case Details' }}
       />
+      <Stack.Screen name="profile" options={{ headerShown: false }} />
     </Stack>
   );
 }
