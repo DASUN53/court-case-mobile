@@ -1,8 +1,10 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import * as SecureStore from 'expo-secure-store';
 import { Colors, ThemeColors, ThemeMode } from '@/constants/Colors';
 
 export interface AppThemeContextValue {
   mode: ThemeMode;
+  theme: ThemeMode;
   isDark: boolean;
   colors: ThemeColors;
   setTheme: (mode: ThemeMode) => void;
@@ -19,17 +21,35 @@ interface AppThemeProviderProps {
 export function AppThemeProvider({ children, initialMode = 'dark' }: AppThemeProviderProps) {
   const [mode, setMode] = useState<ThemeMode>(initialMode);
 
-  const setTheme = useCallback((nextMode: ThemeMode) => {
-    setMode(nextMode);
+  useEffect(() => {
+    SecureStore.getItemAsync('judicia_theme_mode')
+      .then((saved) => {
+        if (saved === 'dark' || saved === 'light') {
+          setMode(saved as ThemeMode);
+        }
+      })
+      .catch(() => {});
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const setTheme = useCallback(async (nextMode: ThemeMode) => {
+    setMode(nextMode);
+    try {
+      await SecureStore.setItemAsync('judicia_theme_mode', nextMode);
+    } catch {}
+  }, []);
+
+  const toggleTheme = useCallback(async () => {
+    setMode((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      SecureStore.setItemAsync('judicia_theme_mode', next).catch(() => {});
+      return next;
+    });
   }, []);
 
   const value = useMemo<AppThemeContextValue>(
     () => ({
       mode,
+      theme: mode,
       isDark: mode === 'dark',
       colors: Colors[mode],
       setTheme,
@@ -41,6 +61,8 @@ export function AppThemeProvider({ children, initialMode = 'dark' }: AppThemePro
   return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>;
 }
 
+export const ThemeProvider = AppThemeProvider;
+
 export function useAppTheme(): AppThemeContextValue {
   const context = useContext(AppThemeContext);
   if (context) {
@@ -48,9 +70,12 @@ export function useAppTheme(): AppThemeContextValue {
   }
   return {
     mode: 'dark',
+    theme: 'dark',
     isDark: true,
     colors: Colors.dark,
     setTheme: () => {},
     toggleTheme: () => {},
   };
 }
+
+export const useTheme = useAppTheme;
