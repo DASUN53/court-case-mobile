@@ -17,7 +17,7 @@ export function LawyerDashboardHeader({
   return (
     <View style={styles.container}>
       {/* Left: Greeting & Name */}
-      <View>
+      <View style={styles.leftCol}>
         <Text style={[styles.greeting, { color: colors.accent }]}>GOOD MORNING</Text>
         <Text style={[styles.name, { color: colors.text }]}>{lawyerName}</Text>
       </View>
@@ -61,6 +61,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 12,
+  },
+  leftCol: {
+    paddingLeft: 2,
   },
   greeting: {
     fontSize: 10.5,

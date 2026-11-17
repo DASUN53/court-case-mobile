@@ -84,34 +84,34 @@ export default function MoreScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}>
-        {/* Top App Header */}
+        {/* Top App Header - Now comfortably padded from screen edges */}
         <LawyerDashboardHeader lawyerName="John Perera" initials="JP" />
 
-        <View style={styles.contentBody}>
-          {/* Eyebrow & Title */}
+        {/* Section Heading & Category Eyebrow */}
+        <View style={styles.titleSection}>
           <Text style={[styles.eyebrow, { color: colors.accent }]}>
             ACCOUNT & PRACTICE
           </Text>
           <Text style={[styles.title, { color: colors.text }]}>More</Text>
-
-          {/* Lawyer Profile Hero Card */}
-          <LawyerProfileHeroCard
-            name="John Perera"
-            role="Attorney-at-Law"
-            verifiedOrg="BASL verified"
-            chamber="Perera & Associates, Colombo 03"
-            initials="JP"
-            onPress={handleProfilePress}
-          />
-
-          {/* Navigation Menu List */}
-          <PracticeNavigationList onItemPress={handleMenuItemPress} />
-
-          {/* Preview Client Experience Outlined Action */}
-          <PreviewClientButton
-            onPress={() => router.push('/(client)/(tabs)')}
-          />
         </View>
+
+        {/* Lawyer Profile Hero Card */}
+        <LawyerProfileHeroCard
+          name="John Perera"
+          role="Attorney-at-Law"
+          verifiedOrg="BASL verified"
+          chamber="Perera & Associates, Colombo 03"
+          initials="JP"
+          onPress={handleProfilePress}
+        />
+
+        {/* Navigation Menu List */}
+        <PracticeNavigationList onItemPress={handleMenuItemPress} />
+
+        {/* Preview Client Experience Outlined Action */}
+        <PreviewClientButton
+          onPress={() => router.push('/(client)/(tabs)')}
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -122,11 +122,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
     paddingBottom: 40,
   },
-  contentBody: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+  titleSection: {
+    marginTop: 18,
+    marginBottom: 4,
   },
   eyebrow: {
     fontSize: 11,
@@ -138,6 +140,6 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontFamily: 'serif',
     fontWeight: '500',
-    marginBottom: 10,
+    marginBottom: 8,
   },
 });
