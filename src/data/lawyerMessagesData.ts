@@ -143,3 +143,4 @@ export const INITIAL_LAWYER_CHATS: LawyerChatThread[] = [
     },
   },
 ];
+
