@@ -1,105 +1,158 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export interface CalendarDayItem {
+  dateKey: string; // YYYY-MM-DD
   dayName: string;
   dayNumber: number;
+  isToday?: boolean;
   hasEvent?: boolean;
 }
 
-const DEFAULT_DAYS: CalendarDayItem[] = [
-  { dayName: 'SUN', dayNumber: 16 },
-  { dayName: 'MON', dayNumber: 17 },
-  { dayName: 'TUE', dayNumber: 18, hasEvent: true },
-  { dayName: 'WED', dayNumber: 19 },
-  { dayName: 'THU', dayNumber: 20 },
-];
-
 interface CalendarDayStripProps {
-  selectedDay?: number;
-  onSelectDay?: (dayNumber: number) => void;
-  days?: CalendarDayItem[];
+  selectedDateKey: string;
+  onSelectDate: (dateKey: string) => void;
+  days: CalendarDayItem[];
+  onShiftDays?: (delta: number) => void;
 }
 
 export function CalendarDayStrip({
-  selectedDay = 18,
-  onSelectDay,
-  days = DEFAULT_DAYS,
+  selectedDateKey,
+  onSelectDate,
+  days,
+  onShiftDays,
 }: CalendarDayStripProps) {
   const { colors, isDark } = useAppTheme();
 
   return (
-    <View style={styles.container}>
-      {days.map((item) => {
-        const isSelected = selectedDay === item.dayNumber;
+    <View style={styles.wrapper}>
+      {onShiftDays && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => onShiftDays(-5)}
+          accessibilityLabel="Previous dates"
+          style={[
+            styles.arrowBtn,
+            {
+              backgroundColor: isDark ? colors.surface : '#FFFFFF',
+              borderColor: colors.border,
+            },
+          ]}>
+          <ChevronLeft size={16} color={colors.textSecondary} strokeWidth={2} />
+        </TouchableOpacity>
+      )}
 
-        // Active card styles
-        const activeBg = isDark ? colors.surfaceElevated : '#1E352B';
-        const activeBorder = isDark ? colors.borderSelected : '#1E352B';
-        const activeDayNameColor = isDark ? colors.accent : '#A7C4B5';
-        const activeNumberColor = isDark ? colors.text : '#FFFFFF';
+      <View style={styles.daysRow}>
+        {days.map((item) => {
+          const isSelected = selectedDateKey === item.dateKey;
 
-        // Inactive card styles
-        const inactiveBg = isDark ? colors.surface : '#FFFFFF';
-        const inactiveBorder = colors.border;
-        const inactiveDayNameColor = colors.textMuted;
-        const inactiveNumberColor = colors.text;
+          const activeBg = isDark ? colors.surfaceElevated : '#1E352B';
+          const activeBorder = isDark ? colors.borderSelected : '#1E352B';
+          const activeDayNameColor = isDark ? colors.accent : '#A7C4B5';
+          const activeNumberColor = isDark ? colors.text : '#FFFFFF';
 
-        return (
-          <TouchableOpacity
-            key={item.dayNumber}
-            activeOpacity={0.8}
-            onPress={() => onSelectDay?.(item.dayNumber)}
-            style={[
-              styles.dayCard,
-              {
-                backgroundColor: isSelected ? activeBg : inactiveBg,
-                borderColor: isSelected ? activeBorder : inactiveBorder,
-              },
-            ]}>
-            <Text
+          const inactiveBg = isDark ? colors.surface : '#FFFFFF';
+          const inactiveBorder = item.isToday ? colors.accent : colors.border;
+          const inactiveDayNameColor = item.isToday
+            ? colors.accent
+            : colors.textMuted;
+          const inactiveNumberColor = colors.text;
+
+          return (
+            <TouchableOpacity
+              key={item.dateKey}
+              activeOpacity={0.8}
+              onPress={() => onSelectDate(item.dateKey)}
               style={[
-                styles.dayName,
-                { color: isSelected ? activeDayNameColor : inactiveDayNameColor },
-              ]}>
-              {item.dayName}
-            </Text>
-
-            <Text
-              style={[
-                styles.dayNumber,
-                { color: isSelected ? activeNumberColor : inactiveNumberColor },
-              ]}>
-              {item.dayNumber}
-            </Text>
-
-            {/* Event indicator dot */}
-            <View
-              style={[
-                styles.dot,
+                styles.dayCard,
                 {
-                  backgroundColor:
-                    isSelected && item.hasEvent
-                      ? '#D4AD66'
-                      : item.hasEvent
-                      ? colors.accent
-                      : 'transparent',
+                  backgroundColor: isSelected ? activeBg : inactiveBg,
+                  borderColor: isSelected ? activeBorder : inactiveBorder,
                 },
-              ]}
-            />
-          </TouchableOpacity>
-        );
-      })}
+              ]}>
+              <Text
+                style={[
+                  styles.dayName,
+                  {
+                    color: isSelected
+                      ? activeDayNameColor
+                      : inactiveDayNameColor,
+                  },
+                ]}>
+                {item.isToday ? 'TODAY' : item.dayName}
+              </Text>
+
+              <Text
+                style={[
+                  styles.dayNumber,
+                  {
+                    color: isSelected
+                      ? activeNumberColor
+                      : inactiveNumberColor,
+                  },
+                ]}>
+                {item.dayNumber}
+              </Text>
+
+              {/* Event indicator dot */}
+              <View
+                style={[
+                  styles.dot,
+                  {
+                    backgroundColor:
+                      isSelected && item.hasEvent
+                        ? '#D4AD66'
+                        : item.hasEvent
+                        ? colors.accent
+                        : 'transparent',
+                  },
+                ]}
+              />
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      {onShiftDays && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => onShiftDays(5)}
+          accessibilityLabel="Upcoming dates"
+          style={[
+            styles.arrowBtn,
+            {
+              backgroundColor: isDark ? colors.surface : '#FFFFFF',
+              borderColor: colors.border,
+            },
+          ]}>
+          <ChevronRight size={16} color={colors.textSecondary} strokeWidth={2} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  wrapper: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 24,
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 22,
+  },
+  arrowBtn: {
+    width: 30,
+    minHeight: 72,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  daysRow: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
   },
   dayCard: {
     flex: 1,
@@ -108,12 +161,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 68,
+    minHeight: 72,
   },
   dayName: {
-    fontSize: 9.5,
+    fontSize: 9,
     fontWeight: '700',
-    letterSpacing: 1,
+    letterSpacing: 0.8,
     marginBottom: 4,
   },
   dayNumber: {
@@ -122,10 +175,9 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
     marginTop: 4,
   },
 });
-
