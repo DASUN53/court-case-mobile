@@ -33,7 +33,7 @@ export function ChatConversationPane({
   onBack,
 }: ChatConversationPaneProps) {
   const { colors } = useAppTheme();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   if (!thread) {
     return (
