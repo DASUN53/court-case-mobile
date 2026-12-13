@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
 import { Colors, ThemeColors, ThemeMode } from '@/constants/Colors';
+import { getStorageItem, setStorageItem } from '@/src/utils/storage';
 
 export interface AppThemeContextValue {
   mode: ThemeMode;
@@ -22,7 +22,7 @@ export function AppThemeProvider({ children, initialMode = 'dark' }: AppThemePro
   const [mode, setMode] = useState<ThemeMode>(initialMode);
 
   useEffect(() => {
-    SecureStore.getItemAsync('judicia_theme_mode')
+    getStorageItem('judicia_theme_mode')
       .then((saved) => {
         if (saved === 'dark' || saved === 'light') {
           setMode(saved as ThemeMode);
@@ -34,14 +34,14 @@ export function AppThemeProvider({ children, initialMode = 'dark' }: AppThemePro
   const setTheme = useCallback(async (nextMode: ThemeMode) => {
     setMode(nextMode);
     try {
-      await SecureStore.setItemAsync('judicia_theme_mode', nextMode);
+      await setStorageItem('judicia_theme_mode', nextMode);
     } catch {}
   }, []);
 
   const toggleTheme = useCallback(async () => {
     setMode((prev) => {
       const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
-      SecureStore.setItemAsync('judicia_theme_mode', next).catch(() => {});
+      setStorageItem('judicia_theme_mode', next).catch(() => {});
       return next;
     });
   }, []);
