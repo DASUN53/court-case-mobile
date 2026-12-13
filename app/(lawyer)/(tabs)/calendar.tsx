@@ -19,6 +19,7 @@ import {
 } from '@/components/lawyer/CalendarDayStrip';
 import { ScheduleAgendaCard } from '@/components/lawyer/ScheduleAgendaCard';
 import { UpcomingDeadlineCard } from '@/components/lawyer/UpcomingDeadlineCard';
+import { UpcomingDatesSection } from '@/components/lawyer/UpcomingDatesSection';
 import { MonthSummaryModal } from '@/components/lawyer/MonthSummaryModal';
 import {
   addDays,
@@ -94,6 +95,22 @@ export default function LawyerCalendarScreen() {
     () => allDeadlines.filter((dl) => dl.dateKey >= selectedDateKey),
     [allDeadlines, selectedDateKey]
   );
+
+  const upcomingDatesWorks = useMemo(
+    () => allWorks.filter((work) => work.dateKey > selectedDateKey).slice(0, 4),
+    [allWorks, selectedDateKey]
+  );
+
+  const handleSelectDateAndSyncWindow = (targetKey: string) => {
+    setSelectedDateKey(targetKey);
+    const diffDays = Math.round(
+      (parseDateKey(targetKey).getTime() - today.getTime()) /
+        (1000 * 60 * 60 * 24)
+    );
+    if (diffDays < windowOffset || diffDays >= windowOffset + 5) {
+      setWindowOffset(diffDays);
+    }
+  };
 
   const handleShiftDays = (delta: number) => {
     setWindowOffset((prev) => prev + delta);
@@ -213,10 +230,16 @@ export default function LawyerCalendarScreen() {
           )}
         </View>
 
+        {/* Upcoming Scheduled Dates */}
+        <UpcomingDatesSection
+          works={upcomingDatesWorks}
+          onSelectDate={handleSelectDateAndSyncWindow}
+        />
+
         {/* Upcoming Dates & Deadlines */}
         <View style={styles.deadlinesSection}>
           <Text style={[styles.sectionHeading, { color: colors.text }]}>
-            Upcoming deadlines & dates
+            Upcoming deadlines
           </Text>
 
           {upcomingDeadlines.length === 0 ? (
