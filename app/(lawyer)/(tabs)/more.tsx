@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Alert,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -35,25 +34,13 @@ export default function MoreScreen() {
         router.push('/(lawyer)/(tabs)/calendar');
         break;
       case 'reports':
-        Alert.alert(
-          'Practice Reports',
-          'August 2026 Summary:\n• 12 Active Matters\n• 4 Upcoming Hearings\n• 96% Timely Filings\n• Chambers: Perera & Associates',
-          [{ text: 'Close', style: 'cancel' }]
-        );
+        router.push('/(lawyer)/reports');
         break;
       case 'chambers':
-        Alert.alert(
-          'Chambers Information',
-          'Perera & Associates\nLevel 4, Legal Towers, Colombo 03, Sri Lanka\nBASL Registration: #BASL/2012/8941\nContact: chambers@pereralaw.lk',
-          [{ text: 'OK' }]
-        );
+        router.push('/(lawyer)/chambers');
         break;
       case 'notifications':
-        Alert.alert(
-          'Notification Preferences',
-          'Court diary alerts, client messages, and hearing calendar reminders are currently ENABLED.',
-          [{ text: 'Manage Settings' }, { text: 'Done', style: 'cancel' }]
-        );
+        router.push('/(lawyer)/notifications');
         break;
       case 'settings':
         router.push('/(lawyer)/profile');
