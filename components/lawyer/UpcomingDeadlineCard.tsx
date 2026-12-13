@@ -1,12 +1,13 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Clock } from 'lucide-react-native';
+import { ChevronRight, Clock } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export interface UpcomingDeadlineCardProps {
   title: string;
   dueDate: string;
   caseNumber: string;
+  relativeTag?: string;
   onPress?: () => void;
 }
 
@@ -14,6 +15,7 @@ export function UpcomingDeadlineCard({
   title,
   dueDate,
   caseNumber,
+  relativeTag,
   onPress,
 }: UpcomingDeadlineCardProps) {
   const { colors, isDark } = useAppTheme();
@@ -51,6 +53,26 @@ export function UpcomingDeadlineCard({
           Due {dueDate} · Case {caseNumber}
         </Text>
       </View>
+
+      {/* Relative Due Tag & Chevron */}
+      <View style={styles.rightCol}>
+        {relativeTag && (
+          <View
+            style={[
+              styles.tagPill,
+              {
+                backgroundColor: isDark
+                  ? 'rgba(212, 173, 102, 0.14)'
+                  : '#F7EEDB',
+              },
+            ]}>
+            <Text style={[styles.tagText, { color: colors.accent }]}>
+              {relativeTag}
+            </Text>
+          </View>
+        )}
+        <ChevronRight size={16} color={colors.textMuted} strokeWidth={1.8} />
+      </View>
     </TouchableOpacity>
   );
 }
@@ -82,5 +104,19 @@ const styles = StyleSheet.create({
   },
   meta: {
     fontSize: 12,
+  },
+  rightCol: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  tagPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  tagText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
 });
