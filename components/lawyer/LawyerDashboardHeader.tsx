@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Sun, Moon, Bell } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
@@ -27,6 +28,7 @@ export function LawyerDashboardHeader({
   initials = 'JP',
   greeting,
 }: LawyerDashboardHeaderProps) {
+  const router = useRouter();
   const { colors, isDark, toggleTheme } = useAppTheme();
 
   const currentGreeting = useMemo(() => {
@@ -57,6 +59,7 @@ export function LawyerDashboardHeader({
 
         {/* Notifications */}
         <TouchableOpacity
+          onPress={() => router.push('/(lawyer)/notifications')}
           activeOpacity={0.7}
           style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Bell size={17} color={colors.text} strokeWidth={1.8} />
@@ -65,6 +68,7 @@ export function LawyerDashboardHeader({
 
         {/* Lawyer Initials Avatar */}
         <TouchableOpacity
+          onPress={() => router.push('/(lawyer)/profile')}
           activeOpacity={0.7}
           style={[styles.avatar, { backgroundColor: '#1A2E26', borderColor: colors.border }]}>
           <Text style={styles.avatarText}>{initials}</Text>
