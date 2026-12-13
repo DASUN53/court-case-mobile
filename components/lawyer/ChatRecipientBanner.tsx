@@ -1,44 +1,81 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ArrowLeft } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
-interface ChatRecipientBannerProps {
+export interface ChatRecipientBannerProps {
   name?: string;
   initials?: string;
   caseNumber?: string;
+  isOnline?: boolean;
+  showBackButton?: boolean;
+  onBack?: () => void;
 }
 
 export function ChatRecipientBanner({
   name = 'Sarah Fernando',
   initials = 'SF',
   caseNumber = 'Case #2026/145',
+  isOnline = false,
+  showBackButton = false,
+  onBack,
 }: ChatRecipientBannerProps) {
   const { colors, isDark } = useAppTheme();
 
   return (
     <View style={styles.container}>
       <View style={styles.contentRow}>
-        {/* Client Avatar Circle */}
-        <View
-          style={[
-            styles.avatar,
-            {
-              backgroundColor: isDark ? '#2E2A22' : '#E5DECE',
-            },
-          ]}>
-          <Text
+        {/* Optional Mobile Back Button to return to chat list */}
+        {showBackButton && onBack && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={onBack}
             style={[
-              styles.avatarText,
-              { color: isDark ? '#D4AD66' : '#1C1917' },
+              styles.backBtn,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              },
             ]}>
-            {initials}
-          </Text>
+            <ArrowLeft size={18} color={colors.text} strokeWidth={2} />
+          </TouchableOpacity>
+        )}
+
+        {/* Client Avatar Circle */}
+        <View style={styles.avatarWrap}>
+          <View
+            style={[
+              styles.avatar,
+              {
+                backgroundColor: isDark ? '#2E2A22' : '#E5DECE',
+              },
+            ]}>
+            <Text
+              style={[
+                styles.avatarText,
+                { color: isDark ? '#D4AD66' : '#1C1917' },
+              ]}>
+              {initials}
+            </Text>
+          </View>
+          {isOnline && (
+            <View
+              style={[
+                styles.onlineDot,
+                { borderColor: colors.background },
+              ]}
+            />
+          )}
         </View>
 
         {/* Client & Case Meta */}
         <View style={styles.infoCol}>
-          <Text style={[styles.name, { color: colors.text }]}>{name}</Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>
+            {name}
+          </Text>
+          <Text
+            numberOfLines={1}
+            style={[styles.subtitle, { color: colors.textSecondary }]}>
             {caseNumber} · Secure correspondence
           </Text>
         </View>
@@ -53,13 +90,24 @@ export function ChatRecipientBanner({
 const styles = StyleSheet.create({
   container: {
     paddingTop: 12,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   contentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingBottom: 14,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarWrap: {
+    position: 'relative',
   },
   avatar: {
     width: 44,
@@ -71,6 +119,16 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 14,
     fontWeight: '700',
+  },
+  onlineDot: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 11,
+    height: 11,
+    borderRadius: 5.5,
+    backgroundColor: '#22C55E',
+    borderWidth: 2,
   },
   infoCol: {
     flex: 1,
