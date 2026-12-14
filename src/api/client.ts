@@ -1,6 +1,6 @@
 import axios from 'axios';
-import * as SecureStore from 'expo-secure-store';
 import { API_BASE_URL, STORAGE_KEYS, APP_CONFIG } from '@/constants/config';
+import { getStorageItem } from '@/src/utils/storage';
 
 export const apiClient = axios.create({
     baseURL: API_BASE_URL,
@@ -15,11 +15,11 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
     async (config) => {
         try {
-            const customUrl = await SecureStore.getItemAsync(STORAGE_KEYS.CUSTOM_API_URL);
+            const customUrl = await getStorageItem(STORAGE_KEYS.CUSTOM_API_URL);
             if (customUrl && customUrl.trim().length > 0) {
                 config.baseURL = customUrl.trim();
             }
-            const token = await SecureStore.getItemAsync(STORAGE_KEYS.AUTH_TOKEN);
+            const token = await getStorageItem(STORAGE_KEYS.AUTH_TOKEN);
             if (token && config.headers) {
                 config.headers.Authorization = `Bearer ${token}`;
             }
