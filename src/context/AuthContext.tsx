@@ -3,6 +3,9 @@ import { useRouter } from 'expo-router';
 import { authApi } from '@/api/auth';
 import { STORAGE_KEYS } from '@/constants/config';
 import { User, LoginPayload, RegisterPayload, UserRole } from '@/types/user';
+import { setUnauthorizedHandler } from '@/src/api/session-events';
+import { unregisterDeviceFromPush } from '@/src/notifications/push';
+import { useQueryClient } from '@tanstack/react-query';
 import { deleteStorageItem, getStorageItem, setStorageItem } from '@/src/utils/storage';
 
 interface AuthContextType {
@@ -21,6 +24,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const [user, setUser] = useState<User | null>(null);
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -36,6 +40,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 if (storedToken && storedUser) {
                     setToken(storedToken);
                     setUser(JSON.parse(storedUser));
+                    // Refresh the profile in the background; a 401 clears the stale session.
+                    authApi.getMe().then((fresh) => {
+                        if (fresh) {
+                            setUser((prev) => ({ ...(prev as User), ...fresh }));
+                            setStorageItem(STORAGE_KEYS.USER_DATA, JSON.stringify({ ...JSON.parse(storedUser), ...fresh }));
+                        }
+                    });
                 }
             } catch (err) {
                 console.warn('Failed to restore session:', err);
@@ -99,12 +110,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    const logout = async () => {
-        await authApi.logout();
+    const clearSession = async () => {
         await deleteStorageItem(STORAGE_KEYS.AUTH_TOKEN);
         await deleteStorageItem(STORAGE_KEYS.USER_DATA);
         setToken(null);
         setUser(null);
+        queryClient.clear();
+    };
+
+    // The API client reports 401s here so an expired/revoked session returns the user to sign-in.
+    useEffect(() => {
+        setUnauthorizedHandler(() => {
+            clearSession().then(() => router.replace('/(auth)' as any));
+        });
+        return () => setUnauthorizedHandler(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const logout = async () => {
+        await unregisterDeviceFromPush();
+        await authApi.logout();
+        await clearSession();
         router.replace('/(auth)' as any);
     };
 

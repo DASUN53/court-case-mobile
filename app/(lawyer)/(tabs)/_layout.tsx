@@ -3,17 +3,21 @@ import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Briefcase, Calendar, MessageSquare, MoreHorizontal } from 'lucide-react-native';
+import { AiFab } from '@/components/ai/AiFab';
 import { useAppTheme } from '@/src/context/ThemeContext';
+import { useUnreadMessageCount } from '@/src/hooks/useConversations';
 
 export default function LawyerTabsLayout() {
   const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const unread = useUnreadMessageCount();
 
   // Dynamically calculate bottom padding to elevate the tab bar above Android/iOS system navigation bar
   const bottomInset = insets.bottom > 0 ? insets.bottom : (Platform.OS === 'android' ? 16 : 8);
   const tabHeight = 56 + bottomInset;
 
   return (
+    <>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -57,14 +61,8 @@ export default function LawyerTabsLayout() {
         name="messages"
         options={{
           title: 'Messages',
-          tabBarBadge: '',
-          tabBarBadgeStyle: {
-            backgroundColor: '#E07567',
-            minWidth: 7,
-            height: 7,
-            borderRadius: 3.5,
-            top: 2,
-          },
+          tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+          tabBarBadgeStyle: { backgroundColor: '#E07567', color: '#FFFFFF', fontSize: 10 },
           tabBarIcon: ({ color, size }) => <MessageSquare size={20} color={color} />,
         }}
       />
@@ -76,5 +74,7 @@ export default function LawyerTabsLayout() {
         }}
       />
     </Tabs>
+    <AiFab bottom={tabHeight + 12} />
+    </>
   );
 }
