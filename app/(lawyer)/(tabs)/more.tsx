@@ -4,12 +4,15 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { LogOut } from 'lucide-react-native';
 
 import { useAppTheme } from '@/src/context/ThemeContext';
+import { useAuth } from '@/src/context/AuthContext';
 import { LawyerDashboardHeader } from '@/components/lawyer/LawyerDashboardHeader';
 import { LawyerProfileHeroCard } from '@/components/lawyer/LawyerProfileHeroCard';
 import {
@@ -21,6 +24,16 @@ import { PreviewClientButton } from '@/components/lawyer/PreviewClientButton';
 export default function MoreScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
+  const { user, logout } = useAuth();
+
+  const displayName = user?.full_name || 'John Perera';
+  const displayInitials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .map((n) => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase();
 
   const handleMenuItemPress = (item: PracticeNavigationItem) => {
     switch (item.key) {
@@ -76,11 +89,11 @@ export default function MoreScreen() {
 
         {/* Lawyer Profile Hero Card */}
         <LawyerProfileHeroCard
-          name="John Perera"
+          name={displayName}
           role="Attorney-at-Law"
           verifiedOrg="BASL verified"
           chamber="Perera & Associates, Colombo 03"
-          initials="JP"
+          initials={displayInitials}
           onPress={handleProfilePress}
         />
 
@@ -91,6 +104,25 @@ export default function MoreScreen() {
         <PreviewClientButton
           onPress={() => router.push('/(client)/(tabs)')}
         />
+
+        {/* Secure Sign Out Button */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={logout}
+          style={[
+            styles.signOutBtn,
+            {
+              backgroundColor: isDark
+                ? 'rgba(248, 113, 113, 0.1)'
+                : 'rgba(220, 38, 38, 0.06)',
+              borderColor: colors.error,
+            },
+          ]}>
+          <LogOut size={16} color={colors.error} strokeWidth={2.1} />
+          <Text style={[styles.signOutText, { color: colors.error }]}>
+            Sign out of Chambers
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -120,5 +152,19 @@ const styles = StyleSheet.create({
     fontFamily: 'serif',
     fontWeight: '500',
     marginBottom: 8,
+  },
+  signOutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 13,
+    marginTop: 4,
+  },
+  signOutText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
