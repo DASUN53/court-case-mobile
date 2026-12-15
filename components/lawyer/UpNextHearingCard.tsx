@@ -2,9 +2,11 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Calendar } from 'lucide-react-native';
+import { useLawyerCases } from '@/src/context/LawyerCasesContext';
 
 export function UpNextHearingCard() {
   const router = useRouter();
+  const { nextHearingDateText } = useLawyerCases();
 
   return (
     <View style={styles.card}>
@@ -33,7 +35,7 @@ export function UpNextHearingCard() {
           <Calendar size={18} color="#D4AD66" strokeWidth={2} />
           <View>
             <Text style={styles.dayText}>Tomorrow</Text>
-            <Text style={styles.timeText}>18 Aug 2026, 9:30 AM</Text>
+            <Text style={styles.timeText}>{nextHearingDateText}</Text>
           </View>
         </View>
 
