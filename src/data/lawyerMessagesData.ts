@@ -8,8 +8,12 @@ export interface LawyerChatAttachment {
 
 export interface LawyerChatThread {
   id: string;
+  caseId: string;
   clientName: string;
   clientInitials: string;
+  clientEmail: string;
+  clientPhone: string;
+  clientLocation?: string;
   caseNumber: string;
   caseTitle: string;
   lastMessage: string;
@@ -24,8 +28,12 @@ export interface LawyerChatThread {
 export const INITIAL_LAWYER_CHATS: LawyerChatThread[] = [
   {
     id: 'chat-sarah',
+    caseId: '2026-145',
     clientName: 'Sarah Fernando',
     clientInitials: 'SF',
+    clientEmail: 'sarah.fernando@gmail.com',
+    clientPhone: '+94 77 458 9210',
+    clientLocation: 'Nawala, Rajagiriya',
     caseNumber: 'Case #2026/145',
     caseTitle: 'Estate Dispute & Inheritance',
     lastMessage: 'Thank you, Sarah. Please upload your proof of residence before Thursday.',
@@ -54,8 +62,12 @@ export const INITIAL_LAWYER_CHATS: LawyerChatThread[] = [
   },
   {
     id: 'chat-ruwan',
+    caseId: '2026-098',
     clientName: 'Ruwan Jayasinghe',
     clientInitials: 'RJ',
+    clientEmail: 'ruwan.j@colombocorp.lk',
+    clientPhone: '+94 71 392 4401',
+    clientLocation: 'Ward Place, Colombo 07',
     caseNumber: 'Case #2026/098',
     caseTitle: 'Fernando v. Silva',
     lastMessage: 'Counsel, I have signed the affidavit and dropped it at the Colombo 03 chambers.',
@@ -84,8 +96,12 @@ export const INITIAL_LAWYER_CHATS: LawyerChatThread[] = [
   },
   {
     id: 'chat-dilani',
+    caseId: '2026-212',
     clientName: 'Dilani Wickramasinghe',
     clientInitials: 'DW',
+    clientEmail: 'dilani.w@kandyestates.lk',
+    clientPhone: '+94 76 814 5520',
+    clientLocation: 'Peradeniya Road, Kandy',
     caseNumber: 'Case #2026/212',
     caseTitle: 'Land Partition & Title',
     lastMessage: 'Did the Surveyor General submit the updated plan to District Court?',
@@ -114,8 +130,12 @@ export const INITIAL_LAWYER_CHATS: LawyerChatThread[] = [
   },
   {
     id: 'chat-kamal',
+    caseId: '2026-174',
     clientName: 'Kamal Senanayake',
     clientInitials: 'KS',
+    clientEmail: 'k.senanayake@lankaholdings.lk',
+    clientPhone: '+94 77 905 1134',
+    clientLocation: 'Duplication Road, Colombo 03',
     caseNumber: 'Case #2026/174',
     caseTitle: 'Commercial Lease Arbitration',
     lastMessage: 'Our board approved the settlement schedule. Ready for Friday consultation.',
