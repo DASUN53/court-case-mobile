@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -22,7 +23,7 @@ export function JudiciaInput({
   error,
   ...props
 }: JudiciaInputProps) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -58,7 +59,16 @@ export function JudiciaInput({
             setIsFocused(false);
             props.onBlur?.(e);
           }}
-          style={[styles.input, { color: colors.text }]}
+          style={[
+            styles.input,
+            { color: colors.text },
+            Platform.OS === 'web'
+              ? ({
+                  colorScheme: isDark ? 'dark' : 'light',
+                  outlineStyle: 'none',
+                } as any)
+              : null,
+          ]}
         />
         {isPassword && (
           <TouchableOpacity
