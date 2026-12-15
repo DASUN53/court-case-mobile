@@ -32,7 +32,7 @@ export default function LawyerLayout() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
         name="case-details/[id]"
-        options={{ headerShown: true, title: 'Case Details' }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen name="profile" options={{ headerShown: false }} />
       <Stack.Screen name="reports" options={{ headerShown: false }} />
