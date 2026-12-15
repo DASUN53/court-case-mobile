@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,24 +12,108 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { ArrowRight, Lock } from 'lucide-react-native';
+import { AlertCircle, ArrowRight, Info, Lock } from 'lucide-react-native';
 
 import { useAppTheme } from '@/src/context/ThemeContext';
+import { useAuth } from '@/src/context/AuthContext';
 import { JudiciaNavHeader } from '@/components/lawyer/JudiciaNavHeader';
 import { JudiciaInput } from '@/components/lawyer/JudiciaInput';
 import { JudiciaCheckbox } from '@/components/lawyer/JudiciaCheckbox';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function LawyerLoginScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [keepSignedIn, setKeepSignedIn] = useState(false);
 
-  const handleSignIn = () => {
-    // Navigates into the Lawyer Practice Workspace
-    router.replace('/(lawyer)/(tabs)');
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const [passwordError, setPasswordError] = useState<string | undefined>();
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [infoNotice, setInfoNotice] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
+    if (emailError) setEmailError(undefined);
+    if (authError) setAuthError(null);
+  };
+
+  const handlePasswordChange = (value: string) => {
+    setPassword(value);
+    if (passwordError) setPasswordError(undefined);
+    if (authError) setAuthError(null);
+  };
+
+  const handleSignIn = async () => {
+    const trimmedEmail = email.trim();
+    let hasValidationError = false;
+
+    setInfoNotice(null);
+
+    if (!trimmedEmail) {
+      setEmailError('Invalid username: please enter your registered email address.');
+      hasValidationError = true;
+    } else if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setEmailError('Invalid username: please enter a valid email format.');
+      hasValidationError = true;
+    } else {
+      setEmailError(undefined);
+    }
+
+    if (!password || password.length === 0) {
+      setPasswordError('Invalid password: please enter your password.');
+      hasValidationError = true;
+    } else {
+      setPasswordError(undefined);
+    }
+
+    if (hasValidationError) {
+      setAuthError('Authorization required: please provide a valid email and password.');
+      return;
+    }
+
+    setAuthError(null);
+    setIsSubmitting(true);
+
+    try {
+      await login(
+        {
+          email: trimmedEmail.toLowerCase(),
+          password,
+        },
+        {
+          keepSignedIn,
+          requiredRole: 'LAWYER',
+        }
+      );
+    } catch (error: any) {
+      const serverMsg: string = error?.message || '';
+      const lower = serverMsg.toLowerCase();
+
+      if (lower.includes('invalid') || lower.includes('401') || lower.includes('credentials')) {
+        setAuthError('Invalid username or password. Access to Lawyer Workspace denied.');
+        setEmailError('Verify your registered lawyer email');
+        setPasswordError('Verify your password');
+      } else {
+        setAuthError(
+          serverMsg || 'Authentication failed. Please check your credentials and try again.'
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleForgotPassword = () => {
+    setAuthError(null);
+    setInfoNotice(
+      'For security reasons, contact your Chambers Administrator or BASL support to reset your Lawyer Portal credentials.'
+    );
   };
 
   return (
@@ -39,6 +124,7 @@ export default function LawyerLoginScreen() {
         style={styles.keyboardView}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {/* Header with Back Button & Theme Toggle */}
           <JudiciaNavHeader />
@@ -48,9 +134,45 @@ export default function LawyerLoginScreen() {
             <Text style={[styles.eyebrow, { color: colors.accent }]}>LAWYER ACCESS</Text>
             <Text style={[styles.title, { color: colors.text }]}>Welcome back</Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-              Sign in to your practice workspace.
+              Sign in with your verified lawyer credentials to access your practice workspace.
             </Text>
           </View>
+
+          {/* Database Auth Warning Banner */}
+          {Boolean(authError) && (
+            <View
+              style={[
+                styles.alertBanner,
+                {
+                  backgroundColor: isDark
+                    ? 'rgba(248, 113, 113, 0.12)'
+                    : 'rgba(220, 38, 38, 0.08)',
+                  borderColor: colors.error,
+                },
+              ]}>
+              <AlertCircle size={18} color={colors.error} strokeWidth={2.2} />
+              <Text style={[styles.alertBannerText, { color: colors.error }]}>
+                {authError}
+              </Text>
+            </View>
+          )}
+
+          {/* Forgot Password Info Banner */}
+          {Boolean(infoNotice) && (
+            <View
+              style={[
+                styles.alertBanner,
+                {
+                  backgroundColor: colors.accentSoft,
+                  borderColor: colors.accent,
+                },
+              ]}>
+              <Info size={18} color={colors.accent} strokeWidth={2.2} />
+              <Text style={[styles.alertBannerText, { color: colors.text }]}>
+                {infoNotice}
+              </Text>
+            </View>
+          )}
 
           {/* Form */}
           <View style={styles.form}>
@@ -59,8 +181,10 @@ export default function LawyerLoginScreen() {
               placeholder="name@example.com"
               keyboardType="email-address"
               autoCapitalize="none"
+              autoCorrect={false}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={handleEmailChange}
+              error={emailError}
             />
 
             <JudiciaInput
@@ -68,7 +192,8 @@ export default function LawyerLoginScreen() {
               placeholder="Enter your password"
               isPassword
               value={password}
-              onChangeText={setPassword}
+              onChangeText={handlePasswordChange}
+              error={passwordError}
             />
 
             {/* Checkbox & Forgot Password Row */}
@@ -78,7 +203,9 @@ export default function LawyerLoginScreen() {
                 checked={keepSignedIn}
                 onChange={setKeepSignedIn}
               />
-              <TouchableOpacity activeOpacity={0.7}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={handleForgotPassword}>
                 <Text style={[styles.forgotLink, { color: colors.accent }]}>
                   Forgot password?
                 </Text>
@@ -89,11 +216,29 @@ export default function LawyerLoginScreen() {
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={handleSignIn}
-              style={[styles.submitBtn, { backgroundColor: colors.buttonPrimary }]}>
-              <Text style={[styles.submitText, { color: colors.buttonPrimaryText }]}>
-                Sign in
-              </Text>
-              <ArrowRight size={18} color={colors.buttonPrimaryText} strokeWidth={2.4} />
+              disabled={isSubmitting}
+              style={[
+                styles.submitBtn,
+                {
+                  backgroundColor: colors.buttonPrimary,
+                  opacity: isSubmitting ? 0.7 : 1,
+                },
+              ]}>
+              {isSubmitting ? (
+                <>
+                  <ActivityIndicator size="small" color={colors.buttonPrimaryText} />
+                  <Text style={[styles.submitText, { color: colors.buttonPrimaryText }]}>
+                    Verifying credentials...
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text style={[styles.submitText, { color: colors.buttonPrimaryText }]}>
+                    Sign in
+                  </Text>
+                  <ArrowRight size={18} color={colors.buttonPrimaryText} strokeWidth={2.4} />
+                </>
+              )}
             </TouchableOpacity>
 
             {/* Create Account Link */}
@@ -103,7 +248,12 @@ export default function LawyerLoginScreen() {
               </Text>
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={() => router.push('/(auth)/register')}>
+                onPress={() =>
+                  router.push({
+                    pathname: '/(auth)/register',
+                    params: { role: 'lawyer' },
+                  })
+                }>
                 <Text style={[styles.registerLink, { color: colors.accent }]}>
                   Create an account
                 </Text>
@@ -115,7 +265,7 @@ export default function LawyerLoginScreen() {
           <View style={styles.securityBadge}>
             <Lock size={14} color={colors.textMuted} />
             <Text style={[styles.securityText, { color: colors.textMuted }]}>
-              Lawyer accounts remain pending until professional credentials are verified.
+              Authorized Lawyer Access only · Credentials are encrypted and verified with the database.
             </Text>
           </View>
         </ScrollView>
@@ -137,7 +287,7 @@ const styles = StyleSheet.create({
   },
   titleSection: {
     marginTop: 24,
-    marginBottom: 28,
+    marginBottom: 22,
   },
   eyebrow: {
     fontSize: 11,
@@ -156,8 +306,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
   },
+  alertBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 20,
+  },
+  alertBannerText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '500',
+    lineHeight: 18,
+  },
   form: {
-    marginBottom: 36,
+    marginBottom: 32,
   },
   optionsRow: {
     flexDirection: 'row',
