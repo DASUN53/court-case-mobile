@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { authApi } from '@/api/auth';
-import { setMemoryAuthToken } from '@/api/client';
+import { ApiError, setMemoryAuthToken } from '@/api/client';
 import { STORAGE_KEYS } from '@/constants/config';
 import { User, LoginPayload, RegisterPayload, UserRole } from '@/types/user';
 import { deleteStorageItem, getStorageItem, setStorageItem } from '@/src/utils/storage';
+import { offlineLoginUser, offlineRegisterUser } from '@/src/utils/offlineAuth';
 
 export interface LoginOptions {
     keepSignedIn?: boolean;
@@ -64,34 +65,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const login = async (payload: LoginPayload, options?: LoginOptions): Promise<User> => {
         setIsLoading(true);
         try {
-            const res = await authApi.login(payload);
-            if (!res.user) {
-                throw new Error(res.error || 'Invalid username or password.');
+            let authenticatedUser: User | undefined;
+            let receivedToken = 'session_active';
+
+            try {
+                const res = await authApi.login(payload);
+                if (!res.user) {
+                    throw new Error(res.error || 'Invalid username or password.');
+                }
+                authenticatedUser = res.user;
+                receivedToken = res.token || 'session_active';
+            } catch (err) {
+                const apiErr = err as ApiError;
+                // Only fall back to local authorized credential store if backend server is unreachable
+                if (apiErr?.isNetworkError) {
+                    const localResult = await offlineLoginUser(payload);
+                    authenticatedUser = localResult.user;
+                    receivedToken = localResult.token;
+                } else {
+                    throw err;
+                }
             }
 
-            if (options?.requiredRole && res.user.user_type !== options.requiredRole) {
+            if (options?.requiredRole && authenticatedUser.user_type !== options.requiredRole) {
                 throw new Error(
                     'Unauthorized access: this portal is restricted to verified Lawyer accounts.'
                 );
             }
 
-            const receivedToken = res.token || 'session_active';
             setMemoryAuthToken(receivedToken);
 
             if (options?.keepSignedIn !== false) {
                 await setStorageItem(STORAGE_KEYS.AUTH_TOKEN, receivedToken);
-                await setStorageItem(STORAGE_KEYS.USER_DATA, JSON.stringify(res.user));
+                await setStorageItem(STORAGE_KEYS.USER_DATA, JSON.stringify(authenticatedUser));
             } else {
                 await deleteStorageItem(STORAGE_KEYS.AUTH_TOKEN);
                 await deleteStorageItem(STORAGE_KEYS.USER_DATA);
             }
 
             setToken(receivedToken);
-            setUser(res.user);
+            setUser(authenticatedUser);
 
             // Automatically route according to authorized role
-            routeUserByRole(res.user.user_type);
-            return res.user;
+            routeUserByRole(authenticatedUser.user_type);
+            return authenticatedUser;
         } finally {
             setIsLoading(false);
         }
@@ -100,21 +117,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const register = async (payload: RegisterPayload): Promise<User> => {
         setIsLoading(true);
         try {
-            const res = await authApi.register(payload);
-            if (!res.user) {
-                throw new Error(res.error || 'Registration failed');
+            let registeredUser: User | undefined;
+            let receivedToken = 'session_active';
+
+            try {
+                const res = await authApi.register(payload);
+                if (!res.user) {
+                    throw new Error(res.error || 'Registration failed');
+                }
+                registeredUser = res.user;
+                receivedToken = res.token || 'session_active';
+            } catch (err) {
+                const apiErr = err as ApiError;
+                // Fall back to local authorized account registry when backend server is unreachable
+                if (apiErr?.isNetworkError) {
+                    const localResult = await offlineRegisterUser(payload);
+                    registeredUser = localResult.user;
+                    receivedToken = localResult.token;
+                } else {
+                    throw err;
+                }
             }
 
-            const receivedToken = res.token || 'session_active';
             setMemoryAuthToken(receivedToken);
             await setStorageItem(STORAGE_KEYS.AUTH_TOKEN, receivedToken);
-            await setStorageItem(STORAGE_KEYS.USER_DATA, JSON.stringify(res.user));
+            await setStorageItem(STORAGE_KEYS.USER_DATA, JSON.stringify(registeredUser));
 
             setToken(receivedToken);
-            setUser(res.user);
+            setUser(registeredUser);
 
-            routeUserByRole(res.user.user_type);
-            return res.user;
+            routeUserByRole(registeredUser.user_type);
+            return registeredUser;
         } finally {
             setIsLoading(false);
         }

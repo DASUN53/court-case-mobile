@@ -1,12 +1,17 @@
 import axios from 'axios';
 import { API_BASE_URL, STORAGE_KEYS, APP_CONFIG } from '@/constants/config';
-import { getStorageItem } from '@/src/utils/storage';
+import { deleteStorageItem, getStorageItem } from '@/src/utils/storage';
 
 let inMemoryAuthToken: string | null = null;
 
 export const setMemoryAuthToken = (token: string | null) => {
     inMemoryAuthToken = token;
 };
+
+export interface ApiError extends Error {
+    isNetworkError?: boolean;
+    status?: number;
+}
 
 export const apiClient = axios.create({
     baseURL: API_BASE_URL,
@@ -22,7 +27,9 @@ apiClient.interceptors.request.use(
     async (config) => {
         try {
             const customUrl = await getStorageItem(STORAGE_KEYS.CUSTOM_API_URL);
-            if (customUrl && customUrl.trim().length > 0) {
+            if (customUrl && customUrl.includes('loca.lt')) {
+                await deleteStorageItem(STORAGE_KEYS.CUSTOM_API_URL);
+            } else if (customUrl && customUrl.trim().length > 0) {
                 config.baseURL = customUrl.trim();
             }
             const token = inMemoryAuthToken || (await getStorageItem(STORAGE_KEYS.AUTH_TOKEN));
@@ -66,6 +73,10 @@ apiClient.interceptors.response.use(
             message = `Cannot reach authentication database at ${activeUrl}.\nPlease ensure the backend server is running and accessible.`;
         }
 
-        return Promise.reject(new Error(message));
+        const apiErr: ApiError = new Error(message);
+        apiErr.isNetworkError = isNetworkErr;
+        apiErr.status = status;
+
+        return Promise.reject(apiErr);
     }
 );
