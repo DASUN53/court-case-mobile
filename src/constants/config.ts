@@ -50,8 +50,6 @@ export const getDynamicApiUrl = (): string => {
     }
 
     return 'http://localhost:3000/api';
-
-    return 'http://localhost:3000/api';
 };
 
 export const API_BASE_URL = getDynamicApiUrl();
