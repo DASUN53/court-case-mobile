@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, Info } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export interface ChatRecipientBannerProps {
@@ -10,6 +10,7 @@ export interface ChatRecipientBannerProps {
   isOnline?: boolean;
   showBackButton?: boolean;
   onBack?: () => void;
+  onPressProfile?: () => void;
 }
 
 export function ChatRecipientBanner({
@@ -19,6 +20,7 @@ export function ChatRecipientBanner({
   isOnline = false,
   showBackButton = false,
   onBack,
+  onPressProfile,
 }: ChatRecipientBannerProps) {
   const { colors, isDark } = useAppTheme();
 
@@ -41,44 +43,58 @@ export function ChatRecipientBanner({
           </TouchableOpacity>
         )}
 
-        {/* Client Avatar Circle */}
-        <View style={styles.avatarWrap}>
-          <View
-            style={[
-              styles.avatar,
-              {
-                backgroundColor: isDark ? '#2E2A22' : '#E5DECE',
-              },
-            ]}>
-            <Text
-              style={[
-                styles.avatarText,
-                { color: isDark ? '#D4AD66' : '#1C1917' },
-              ]}>
-              {initials}
-            </Text>
-          </View>
-          {isOnline && (
+        {/* Clickable Client Avatar & Name Header */}
+        <TouchableOpacity
+          activeOpacity={0.75}
+          onPress={onPressProfile}
+          disabled={!onPressProfile}
+          accessibilityRole="button"
+          accessibilityLabel={`View ${name} contact details`}
+          style={styles.profilePressable}>
+          {/* Client Avatar Circle */}
+          <View style={styles.avatarWrap}>
             <View
               style={[
-                styles.onlineDot,
-                { borderColor: colors.background },
-              ]}
-            />
-          )}
-        </View>
+                styles.avatar,
+                {
+                  backgroundColor: isDark ? '#2E2A22' : '#E5DECE',
+                },
+              ]}>
+              <Text
+                style={[
+                  styles.avatarText,
+                  { color: isDark ? '#D4AD66' : '#1C1917' },
+                ]}>
+                {initials}
+              </Text>
+            </View>
+            {isOnline && (
+              <View
+                style={[
+                  styles.onlineDot,
+                  { borderColor: colors.background },
+                ]}
+              />
+            )}
+          </View>
 
-        {/* Client & Case Meta */}
-        <View style={styles.infoCol}>
-          <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>
-            {name}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={[styles.subtitle, { color: colors.textSecondary }]}>
-            {caseNumber} · Secure correspondence
-          </Text>
-        </View>
+          {/* Client & Case Meta */}
+          <View style={styles.infoCol}>
+            <View style={styles.nameRow}>
+              <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>
+                {name}
+              </Text>
+              {Boolean(onPressProfile) && (
+                <Info size={14} color={colors.accent} strokeWidth={2} />
+              )}
+            </View>
+            <Text
+              numberOfLines={1}
+              style={[styles.subtitle, { color: colors.textSecondary }]}>
+              {caseNumber} · Tap name for client info
+            </Text>
+          </View>
+        </TouchableOpacity>
       </View>
 
       {/* Underline Divider */}
@@ -97,6 +113,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingBottom: 14,
+  },
+  profilePressable: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  nameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   backBtn: {
     width: 36,
