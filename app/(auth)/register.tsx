@@ -235,11 +235,17 @@ export default function RegisterScreen() {
                                         styles.input,
                                         styles.passwordInput,
                                         { backgroundColor: inputBg, borderColor: cardBorder, color: textPrimary },
+                                        Platform.OS === 'web'
+                                            ? ({ colorScheme: isDark ? 'dark' : 'light', outlineStyle: 'none' } as any)
+                                            : null,
                                     ]}
                                     placeholder="Min. 8 characters"
                                     placeholderTextColor={isDark ? '#6E736E' : '#A3A8A3'}
                                     secureTextEntry={!showPassword}
                                     autoCapitalize="none"
+                                    autoCorrect={false}
+                                    spellCheck={false}
+                                    autoComplete="off"
                                     value={password}
                                     onChangeText={setPassword}
                                 />
