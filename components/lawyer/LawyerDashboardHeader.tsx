@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Sun, Moon, Bell } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
+import { useAuth } from '@/src/context/AuthContext';
 
 export interface LawyerDashboardHeaderProps {
   lawyerName?: string;
@@ -30,6 +31,19 @@ export function LawyerDashboardHeader({
 }: LawyerDashboardHeaderProps) {
   const router = useRouter();
   const { colors, isDark, toggleTheme } = useAppTheme();
+  const { user } = useAuth();
+
+  const displayName = user?.full_name || lawyerName;
+  const displayInitials = useMemo(() => {
+    if (!user?.full_name) return initials;
+    return user.full_name
+      .split(' ')
+      .filter(Boolean)
+      .map((n) => n[0])
+      .join('')
+      .substring(0, 2)
+      .toUpperCase();
+  }, [user?.full_name, initials]);
 
   const currentGreeting = useMemo(() => {
     return greeting ? greeting.toUpperCase() : getTimeBasedGreeting();
@@ -40,7 +54,7 @@ export function LawyerDashboardHeader({
       {/* Left: Greeting & Name */}
       <View style={styles.leftCol}>
         <Text style={[styles.greeting, { color: colors.accent }]}>{currentGreeting}</Text>
-        <Text style={[styles.name, { color: colors.text }]}>{lawyerName}</Text>
+        <Text style={[styles.name, { color: colors.text }]}>{displayName}</Text>
       </View>
 
       {/* Right: Quick Action Controls */}
@@ -71,7 +85,7 @@ export function LawyerDashboardHeader({
           onPress={() => router.push('/(lawyer)/profile')}
           activeOpacity={0.7}
           style={[styles.avatar, { backgroundColor: '#1A2E26', borderColor: colors.border }]}>
-          <Text style={styles.avatarText}>{initials}</Text>
+          <Text style={styles.avatarText}>{displayInitials}</Text>
         </TouchableOpacity>
       </View>
     </View>

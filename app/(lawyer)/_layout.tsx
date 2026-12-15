@@ -1,7 +1,32 @@
 import React from 'react';
-import { Stack } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
+import { Redirect, Stack } from 'expo-router';
+import { useAuth } from '@/src/context/AuthContext';
+import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function LawyerLayout() {
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const { colors } = useAppTheme();
+
+  if (isLoading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.background,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <ActivityIndicator size="large" color={colors.accent} />
+      </View>
+    );
+  }
+
+  // Strictly block unauthenticated users or non-lawyer roles from entering
+  if (!isAuthenticated || user?.user_type !== 'LAWYER') {
+    return <Redirect href="/(auth)/login" />;
+  }
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
