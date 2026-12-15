@@ -20,6 +20,7 @@ import {
   ChatContactPickerModal,
   SharedContactPayload,
 } from './ChatContactPickerModal';
+import { ChatClientInfoModal } from './ChatClientInfoModal';
 import {
   ChatMessageInputBar,
   VoiceNoteResult,
@@ -56,6 +57,7 @@ export function ChatConversationPane({
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [attachMenuVisible, setAttachMenuVisible] = useState(false);
   const [contactModalVisible, setContactModalVisible] = useState(false);
+  const [clientInfoVisible, setClientInfoVisible] = useState(false);
 
   const handlePickDocumentFromPC = async () => {
     setAttachMenuVisible(false);
@@ -187,6 +189,7 @@ export function ChatConversationPane({
         isOnline={thread.isOnline}
         showBackButton={showBackButton}
         onBack={onBack}
+        onPressProfile={() => setClientInfoVisible(true)}
       />
 
       {/* Scrollable Message Thread */}
@@ -244,6 +247,13 @@ export function ChatConversationPane({
         onClose={() => setContactModalVisible(false)}
         onSelectContact={handleSelectContact}
         onImportVcfFile={handleImportVcfFile}
+      />
+
+      {/* Client Info Profile Modal */}
+      <ChatClientInfoModal
+        visible={clientInfoVisible}
+        onClose={() => setClientInfoVisible(false)}
+        thread={thread}
       />
     </KeyboardAvoidingView>
   );

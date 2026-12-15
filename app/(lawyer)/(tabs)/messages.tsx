@@ -72,10 +72,14 @@ export default function LawyerMessagesScreen() {
       }
 
       const newClientName = client || 'New Client';
+      const emailSlug = newClientName.toLowerCase().replace(/[^a-z0-9]+/g, '.');
       const newThread: LawyerChatThread = {
         id: `chat-${Date.now()}`,
+        caseId: '2026-145',
         clientName: newClientName,
         clientInitials: getInitials(newClientName),
+        clientEmail: `${emailSlug}@client.lk`,
+        clientPhone: '+94 77 000 0000',
         caseNumber: caseNo || 'Case #2026/NEW',
         caseTitle: 'Client Correspondence',
         lastMessage: 'Start a secure conversation...',
