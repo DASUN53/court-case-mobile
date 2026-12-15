@@ -21,6 +21,7 @@ import {
 } from 'lucide-react-native';
 
 import { useAppTheme } from '@/src/context/ThemeContext';
+import { useLawyerCases } from '@/src/context/LawyerCasesContext';
 import { JudiciaNavHeader } from '@/components/lawyer/JudiciaNavHeader';
 import { CaseStatusBadge } from '@/components/lawyer/CaseStatusBadge';
 import {
@@ -85,25 +86,33 @@ export default function CaseDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, isDark } = useAppTheme();
+  const { cases } = useLawyerCases();
 
   const caseId = id || '2026-145';
+  const matchedCase = cases.find((c) => c.id === caseId);
   const isEstateCase = caseId.includes('145');
   const storageKey = `judicia_case_docs_${caseId}`;
 
   const caseData = {
-    caseNumber: isEstateCase ? '#2026/145' : `#${caseId}`,
-    status: isEstateCase ? 'HEARING SCHEDULED' : 'ACTIVE · REVIEW',
-    title: isEstateCase
-      ? 'Estate Dispute & Inheritance'
-      : 'Fernando v. Silva',
-    court: isEstateCase
-      ? 'District Court of Colombo'
-      : 'Court of Appeal, Colombo',
-    courtroom: isEstateCase ? 'Courtroom 4' : 'Bench 2',
-    clientName: isEstateCase ? 'Sarah Fernando' : 'Ruwan Jayasinghe',
-    clientInitials: isEstateCase ? 'SF' : 'RJ',
-    nextHearing: isEstateCase ? '18 Aug 2026, 9:30 AM' : '24 Aug 2026',
-    filingDeadline: '20 Aug 2026',
+    caseNumber: matchedCase?.caseNumber || (isEstateCase ? '#2026/145' : `#${caseId}`),
+    status: matchedCase?.status || (isEstateCase ? 'HEARING SCHEDULED' : 'ACTIVE · REVIEW'),
+    title:
+      matchedCase?.title ||
+      (isEstateCase ? 'Estate Dispute & Inheritance' : 'Fernando v. Silva'),
+    court:
+      matchedCase?.court ||
+      (isEstateCase ? 'District Court of Colombo' : 'Court of Appeal, Colombo'),
+    courtroom: matchedCase?.courtroom || (isEstateCase ? 'Courtroom 4' : 'Bench 2'),
+    clientName:
+      matchedCase?.clientName ||
+      (isEstateCase ? 'Sarah Fernando' : 'Ruwan Jayasinghe'),
+    clientInitials:
+      matchedCase?.clientInitials || (isEstateCase ? 'SF' : 'RJ'),
+    clientRole: matchedCase?.clientRole || 'Primary Respondent',
+    nextHearing:
+      matchedCase?.dateValue ||
+      (isEstateCase ? '18 Aug 2026, 9:30 AM' : '24 Aug 2026'),
+    filingDeadline: matchedCase?.filingDeadline || '20 Aug 2026',
   };
 
   const [documents, setDocuments] = useState<CaseDocumentItem[]>(() =>
@@ -262,7 +271,7 @@ export default function CaseDetailsScreen() {
                 {caseData.clientName}
               </Text>
               <Text style={[styles.clientRole, { color: colors.textSecondary }]}>
-                Primary Respondent
+                {caseData.clientRole}
               </Text>
             </View>
           </View>

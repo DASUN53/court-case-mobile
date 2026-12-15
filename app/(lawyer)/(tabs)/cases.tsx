@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { Briefcase, Plus } from 'lucide-react-native';
 
 import { useAppTheme } from '@/src/context/ThemeContext';
+import { useLawyerCases } from '@/src/context/LawyerCasesContext';
 import { LawyerDashboardHeader } from '@/components/lawyer/LawyerDashboardHeader';
 import { CaseSearchBar } from '@/components/lawyer/CaseSearchBar';
 import {
@@ -19,19 +20,21 @@ import {
   CaseFilterType,
 } from '@/components/lawyer/CaseFilterPills';
 import { LawyerCaseCard } from '@/components/lawyer/LawyerCaseCard';
-import { LAWYER_CASES } from '@/src/data/lawyerCasesData';
+import { AddNewCaseModal } from '@/components/lawyer/AddNewCaseModal';
 
 export default function LawyerCasesScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
+  const { cases } = useLawyerCases();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] =
     useState<CaseFilterType>('active');
+  const [addModalVisible, setAddModalVisible] = useState(false);
 
   const counts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const matchSearch = (c: (typeof LAWYER_CASES)[number]) =>
+    const matchSearch = (c: (typeof cases)[number]) =>
       !query ||
       c.title.toLowerCase().includes(query) ||
       c.court.toLowerCase().includes(query) ||
@@ -39,21 +42,19 @@ export default function LawyerCasesScreen() {
       c.caseNumber.toLowerCase().includes(query);
 
     return {
-      active: LAWYER_CASES.filter(
-        (c) => c.category === 'active' && matchSearch(c)
-      ).length,
-      pending: LAWYER_CASES.filter(
-        (c) => c.category === 'pending' && matchSearch(c)
-      ).length,
-      scheduled: LAWYER_CASES.filter(
+      active: cases.filter((c) => c.category === 'active' && matchSearch(c))
+        .length,
+      pending: cases.filter((c) => c.category === 'pending' && matchSearch(c))
+        .length,
+      scheduled: cases.filter(
         (c) => c.category === 'scheduled' && matchSearch(c)
       ).length,
     };
-  }, [searchQuery]);
+  }, [cases, searchQuery]);
 
   const filteredCases = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return LAWYER_CASES.filter((c) => {
+    return cases.filter((c) => {
       if (c.category !== selectedFilter) {
         return false;
       }
@@ -67,7 +68,7 @@ export default function LawyerCasesScreen() {
         c.caseNumber.toLowerCase().includes(query)
       );
     });
-  }, [searchQuery, selectedFilter]);
+  }, [cases, searchQuery, selectedFilter]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -89,7 +90,9 @@ export default function LawyerCasesScreen() {
 
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => router.push('/(lawyer)/case-details/new')}
+            onPress={() => setAddModalVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Add new case manually"
             style={[
               styles.addBtn,
               {
@@ -145,6 +148,13 @@ export default function LawyerCasesScreen() {
           )}
         </View>
       </ScrollView>
+
+      <AddNewCaseModal
+        visible={addModalVisible}
+        onClose={() => setAddModalVisible(false)}
+        initialCategory={selectedFilter}
+        onCreated={(created) => setSelectedFilter(created.category)}
+      />
     </SafeAreaView>
   );
 }
