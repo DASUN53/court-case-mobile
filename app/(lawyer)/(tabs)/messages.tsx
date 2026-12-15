@@ -10,7 +10,10 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { useAppTheme } from '@/src/context/ThemeContext';
 import { LawyerDashboardHeader } from '@/components/lawyer/LawyerDashboardHeader';
-import { ChatMessageBubbleProps } from '@/components/lawyer/ChatMessageBubble';
+import {
+  ChatBubbleMedia,
+  ChatMessageBubbleProps,
+} from '@/components/lawyer/ChatMessageBubble';
 import { ChatThreadSidebar } from '@/components/lawyer/ChatThreadSidebar';
 import { ChatConversationPane } from '@/components/lawyer/ChatConversationPane';
 import {
@@ -126,6 +129,41 @@ export default function LawyerMessagesScreen() {
     setInputText('');
   };
 
+  const handleSendMedia = (media: ChatBubbleMedia, caption?: string) => {
+    if (!activeThread) return;
+
+    const previewLabel =
+      media.kind === 'image'
+        ? 'Photo attached'
+        : media.kind === 'document'
+          ? `Document: ${media.fileName || 'File'}`
+          : media.kind === 'contact'
+            ? `Contact: ${media.contactName}`
+            : `Voice message (${Math.floor((media.durationSec || 0) / 60)}:${String((media.durationSec || 0) % 60).padStart(2, '0')})`;
+
+    const newMessage: ChatMessageBubbleProps = {
+      message: caption || '',
+      timestamp: 'Just now',
+      status: 'Delivered',
+      isSender: true,
+      media,
+    };
+
+    setThreads((prev) =>
+      prev.map((t) =>
+        t.id === activeThread.id
+          ? {
+              ...t,
+              messages: [...t.messages, newMessage],
+              lastMessage: previewLabel,
+              lastTimestamp: 'Just now',
+              unreadCount: 0,
+            }
+          : t
+      )
+    );
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
@@ -155,6 +193,7 @@ export default function LawyerMessagesScreen() {
                 inputText={inputText}
                 onChangeInput={setInputText}
                 onSendMessage={handleSendMessage}
+                onSendMedia={handleSendMedia}
               />
             </View>
           </View>
@@ -166,6 +205,7 @@ export default function LawyerMessagesScreen() {
               inputText={inputText}
               onChangeInput={setInputText}
               onSendMessage={handleSendMessage}
+              onSendMedia={handleSendMedia}
               showBackButton
               onBack={() => setSelectedThreadId(null)}
             />
