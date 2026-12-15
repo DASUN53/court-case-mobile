@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle, Rect, G, Path } from 'react-native-svg';
 import { JudiciaColors } from '@/constants/theme';
+import { useAppTheme } from '@/src/context/ThemeContext';
 
 interface JudiciaLogoProps {
     variant?: 'splash' | 'header' | 'icon-only';
@@ -16,6 +17,8 @@ export const JudiciaLogo: React.FC<JudiciaLogoProps> = ({
     showTagline = true,
     textColor,
 }) => {
+    const { colors } = useAppTheme();
+
     if (variant === 'header') {
         // Compact logo for top bar of Onboarding screens
         return (
@@ -39,7 +42,9 @@ export const JudiciaLogo: React.FC<JudiciaLogoProps> = ({
                         fill="none"
                     />
                 </Svg>
-                <Text style={styles.headerText}>JUDICIA</Text>
+                <Text style={[styles.headerText, { color: textColor || colors.text }]}>
+                    JUDICIA
+                </Text>
             </View>
         );
     }
