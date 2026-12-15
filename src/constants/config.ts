@@ -7,6 +7,9 @@ import { Platform } from 'react-native';
  * - Strips trailing slashes
  * - Guarantees the path ends with /api
  */
+/** Hosted Judicia backend (the web app's API). Used by release builds. */
+export const PROD_API_URL = 'https://judicia.kalanayapa.com/api';
+
 export const normalizeApiUrl = (url: string): string => {
     const cleaned = url.trim().replace(/\/+$/, '');
     if (!cleaned) return '';
@@ -22,10 +25,15 @@ export const normalizeApiUrl = (url: string): string => {
  * 3. Fallback for Android emulator (10.0.2.2:3000/api) and iOS Simulator / Web (localhost:3000/api)
  */
 export const getDynamicApiUrl = (): string => {
-    // 1. Explicit override from .env (e.g., ngrok/localtunnel or staging)
+    // 1. Explicit override from .env / EAS build profile (staging, ngrok, localtunnel...)
     const envUrl = process.env.EXPO_PUBLIC_API_URL;
     if (envUrl && envUrl.trim().length > 0) {
         return normalizeApiUrl(envUrl);
+    }
+
+    // Release builds talk to the hosted Judicia backend by default.
+    if (!__DEV__) {
+        return PROD_API_URL;
     }
 
     // 2. Auto-detect from Expo Go host connection
@@ -58,11 +66,18 @@ if (__DEV__) {
     console.log(`[Judicia Config] Active API Base URL: ${API_BASE_URL}`);
 }
 
+/** Pusher (realtime chat). Same app as the web portal so both sides share channels. */
+export const PUSHER_CONFIG = {
+    key: process.env.EXPO_PUBLIC_PUSHER_KEY?.trim() || '',
+    cluster: process.env.EXPO_PUBLIC_PUSHER_CLUSTER?.trim() || 'ap2',
+} as const;
+
 export const STORAGE_KEYS = {
     AUTH_TOKEN: 'judicia_auth_token',
     USER_DATA: 'judicia_user_data',
     ONBOARDING_COMPLETED: 'judicia_onboarding_completed',
     CUSTOM_API_URL: 'judicia_custom_api_url',
+    PUSH_TOKEN: 'judicia_push_token',
 } as const;
 
 export const APP_CONFIG = {

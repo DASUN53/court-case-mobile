@@ -1,13 +1,6 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { MessagesScreen } from '@/components/chat/MessagesScreen';
 
-export default function MessagesScreen() {
-  return <View style={styles.container} />;
+export default function ClientMessagesScreen() {
+  return <MessagesScreen listTitle="Messages" listEyebrow="YOUR COUNSEL" />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-

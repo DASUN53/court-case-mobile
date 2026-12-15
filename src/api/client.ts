@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL, STORAGE_KEYS, APP_CONFIG } from '@/constants/config';
 import { deleteStorageItem, getStorageItem } from '@/src/utils/storage';
+import { notifyUnauthorized } from './session-events';
 
 let inMemoryAuthToken: string | null = null;
 
@@ -8,9 +9,16 @@ export const setMemoryAuthToken = (token: string | null) => {
     inMemoryAuthToken = token;
 };
 
-export interface ApiError extends Error {
-    isNetworkError?: boolean;
+export class ApiError extends Error {
     status?: number;
+    isNetworkError?: boolean;
+
+    constructor(message: string, status?: number, isNetworkError?: boolean) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+        this.isNetworkError = isNetworkError;
+    }
 }
 
 export const apiClient = axios.create({
@@ -21,6 +29,16 @@ export const apiClient = axios.create({
         Accept: 'application/json',
     },
 });
+
+/** The API base URL actually in use (custom override from storage wins). */
+export async function resolveApiBaseUrl(): Promise<string> {
+    const custom = await getStorageItem(STORAGE_KEYS.CUSTOM_API_URL);
+    if (custom && custom.includes('loca.lt')) {
+        await deleteStorageItem(STORAGE_KEYS.CUSTOM_API_URL);
+        return API_BASE_URL;
+    }
+    return custom && custom.trim().length > 0 ? custom.trim() : API_BASE_URL;
+}
 
 // Interceptor: Dynamically check custom API URL and attach Bearer token
 apiClient.interceptors.request.use(
@@ -58,7 +76,7 @@ apiClient.interceptors.response.use(
             );
         }
 
-        const status = error.response?.status;
+        const status: number | undefined = error.response?.status;
         let message =
             error.response?.data?.error ||
             error.response?.data?.message ||
@@ -73,10 +91,12 @@ apiClient.interceptors.response.use(
             message = `Cannot reach authentication database at ${activeUrl}.\nPlease ensure the backend server is running and accessible.`;
         }
 
-        const apiErr: ApiError = new Error(message);
-        apiErr.isNetworkError = isNetworkErr;
-        apiErr.status = status;
+        const url: string = error.config?.url ?? '';
+        const isCredentialCall = url.includes('/auth/login') || url.includes('/auth/register');
+        if (status === 401 && !isCredentialCall) {
+            notifyUnauthorized();
+        }
 
-        return Promise.reject(apiErr);
+        return Promise.reject(new ApiError(message, status, isNetworkErr));
     }
 );

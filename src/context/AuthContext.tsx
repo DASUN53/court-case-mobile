@@ -1,9 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { authApi } from '@/api/auth';
 import { ApiError, setMemoryAuthToken } from '@/api/client';
 import { STORAGE_KEYS } from '@/constants/config';
 import { User, LoginPayload, RegisterPayload, UserRole } from '@/types/user';
+import { setUnauthorizedHandler } from '@/src/api/session-events';
+import { unregisterDeviceFromPush } from '@/src/notifications/push';
 import { deleteStorageItem, getStorageItem, setStorageItem } from '@/src/utils/storage';
 import { offlineLoginUser, offlineRegisterUser } from '@/src/utils/offlineAuth';
 
@@ -28,6 +31,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const [user, setUser] = useState<User | null>(null);
     const [token, setToken] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -43,7 +47,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 if (storedToken && storedUser) {
                     setMemoryAuthToken(storedToken);
                     setToken(storedToken);
-                    setUser(JSON.parse(storedUser));
+                    const parsedUser = JSON.parse(storedUser) as User;
+                    setUser(parsedUser);
+
+                    // Refresh profile in the background when backed by a real server session
+                    if (!storedToken.startsWith('offline_session_')) {
+                        authApi.getMe().then((fresh) => {
+                            if (fresh) {
+                                setUser((prev) => ({ ...(prev as User), ...fresh }));
+                                setStorageItem(
+                                    STORAGE_KEYS.USER_DATA,
+                                    JSON.stringify({ ...parsedUser, ...fresh })
+                                );
+                            }
+                        });
+                    }
                 }
             } catch (err) {
                 console.warn('Failed to restore session:', err);
@@ -153,13 +171,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
-    const logout = async () => {
-        await authApi.logout();
+    const clearSession = async () => {
         setMemoryAuthToken(null);
         await deleteStorageItem(STORAGE_KEYS.AUTH_TOKEN);
         await deleteStorageItem(STORAGE_KEYS.USER_DATA);
         setToken(null);
         setUser(null);
+        queryClient.clear();
+    };
+
+    // The API client reports 401s here so an expired/revoked session returns the user to sign-in.
+    useEffect(() => {
+        setUnauthorizedHandler(() => {
+            clearSession().then(() => router.replace('/(auth)/login' as any));
+        });
+        return () => setUnauthorizedHandler(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const logout = async () => {
+        await unregisterDeviceFromPush();
+        await authApi.logout();
+        await clearSession();
         router.replace('/(auth)/login' as any);
     };
 
