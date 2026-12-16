@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, BriefcaseBusiness, FileText, MessageSquare } from 'lucide-react-native';
+import { Home, BriefcaseBusiness, FileText, MessageSquare, MoreHorizontal } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function ClientTabsLayout() {
