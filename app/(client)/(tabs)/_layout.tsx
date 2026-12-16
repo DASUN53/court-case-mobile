@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, Compass, Calendar, MessageSquare } from 'lucide-react-native';
+import { Home, BriefcaseBusiness, FileText, MessageSquare, MoreHorizontal } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function ClientTabsLayout() {
@@ -41,15 +41,21 @@ export default function ClientTabsLayout() {
       <Tabs.Screen
         name="directory"
         options={{
-          title: 'Directory',
-          tabBarIcon: ({ color }) => <Compass size={20} color={color} />,
+          title: 'My Cases',
+          tabBarIcon: ({ color }) => <BriefcaseBusiness size={20} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="documents"
+        options={{
+          title: 'Documents',
+          tabBarIcon: ({ color }) => <FileText size={20} color={color} />,
         }}
       />
       <Tabs.Screen
         name="appointments"
         options={{
-          title: 'Appointments',
-          tabBarIcon: ({ color }) => <Calendar size={20} color={color} />,
+          href: null,
         }}
       />
       <Tabs.Screen
@@ -57,6 +63,13 @@ export default function ClientTabsLayout() {
         options={{
           title: 'Messages',
           tabBarIcon: ({ color }) => <MessageSquare size={20} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'More',
+          tabBarIcon: ({ color }) => <MoreHorizontal size={20} color={color} />,
         }}
       />
     </Tabs>
