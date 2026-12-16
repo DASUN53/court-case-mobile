@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, CalendarDays, Search, Sun } from 'lucide-react-native';
+import { Bell, BriefcaseBusiness, CalendarDays, Search, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -52,7 +52,7 @@ export default function ClientCasesScreen() {
           return <TouchableOpacity key={status} onPress={() => setFilter(status)} style={[s.filter, { backgroundColor: selected ? c.gold : 'transparent', borderColor: selected ? c.gold : c.border }]}><Text style={[s.filterText, { color: selected ? c.onGold : c.text }]}>{status} · {counts[status]}</Text></TouchableOpacity>;
         })}</View>
 
-        {visibleCases.map((item) => (
+        {visibleCases.length > 0 ? visibleCases.map((item) => (
           <TouchableOpacity key={item.id} activeOpacity={0.82} onPress={() => router.push(`/(client)/case-tracking/${encodeURIComponent(item.id)}` as never)} style={[s.caseCard, { backgroundColor: c.surface, borderColor: c.border }]}>
             <View style={s.cardTop}><View style={[s.statusBadge, { backgroundColor: c.badge }]}><Text style={[s.statusText, { color: c.gold }]}>{item.statusLabel}</Text></View><Text style={[s.caseId, { color: c.muted }]}>{item.id}</Text></View>
             <Text style={[s.caseTitle, { color: c.text }]}>{item.title}</Text>
@@ -60,7 +60,7 @@ export default function ClientCasesScreen() {
             {item.lawyer ? <View style={s.lawyerRow}><View style={[s.lawyerAvatar, { backgroundColor: c.avatar }]}><Text style={[s.lawyerInitials, { color: c.avatarText }]}>{item.initials}</Text></View><View><Text style={[s.lawyerLabel, { color: c.muted }]}>ATTORNEY-AT-LAW</Text><Text style={[s.lawyerName, { color: c.text }]}>{item.lawyer}</Text></View></View> : null}
             <View style={[s.cardFooter, { borderTopColor: c.border }]}><View style={s.dateDescription}><CalendarDays size={17} color={c.text} /><Text style={[s.footerLabel, { color: c.muted }]}>{item.nextLabel}</Text></View><Text style={[s.footerDate, { color: c.text }]}>{item.nextDate}</Text></View>
           </TouchableOpacity>
-        ))}
+        )) : <View style={[s.emptyState, { borderColor: c.border }]}><BriefcaseBusiness size={22} color={c.muted} /><Text style={[s.emptyTitle, { color: c.text }]}>No matching cases</Text><Text style={[s.court, { color: c.muted }]}>Try another filter or search term.</Text></View>}
       </ScrollView>
     </SafeAreaView>
   );
@@ -104,4 +104,6 @@ const s = StyleSheet.create({
   dateDescription: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   footerLabel: { fontSize: 9 },
   footerDate: { fontSize: 8, fontWeight: '600' },
+  emptyState: { minHeight: 160, borderWidth: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  emptyTitle: { fontFamily: 'Georgia', fontSize: 18 },
 });
