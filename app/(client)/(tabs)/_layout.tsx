@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, Compass, Calendar, MessageSquare } from 'lucide-react-native';
+import { Home, BriefcaseBusiness, Calendar, MessageSquare } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function ClientTabsLayout() {
@@ -42,7 +42,7 @@ export default function ClientTabsLayout() {
         name="directory"
         options={{
           title: 'Directory',
-          tabBarIcon: ({ color }) => <Compass size={20} color={color} />,
+          tabBarIcon: ({ color }) => <BriefcaseBusiness size={20} color={color} />,
         }}
       />
       <Tabs.Screen
