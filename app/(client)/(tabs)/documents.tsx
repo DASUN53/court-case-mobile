@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
-import { Bell, Check, ChevronDown, Search, Sun, Upload } from 'lucide-react-native';
+import { Bell, Check, ChevronDown, ChevronRight, FileText, Search, Sun, Upload, Users } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -63,6 +63,16 @@ export default function ClientDocumentsScreen() {
           <View style={s.flexOne}><Text style={[s.requestTitle, { color: c.text }]}>Proof of residence requested</Text><Text style={[s.requestDue, { color: c.muted }]}>Due 20 August 2026</Text></View>
           <Text style={[s.uploadLabel, { color: c.gold }]}>Upload</Text>
         </TouchableOpacity>
+
+        <Text style={[s.monthTitle, { color: c.text }]}>August 2026</Text>
+        <View style={[s.documentList, { borderColor: c.border, backgroundColor: c.surface }]}>
+          {visibleDocuments.map((item, index) => <TouchableOpacity key={item.id} activeOpacity={0.8} onPress={() => Alert.alert('Document preview', `${item.title} · PDF`)} style={[s.documentRow, index > 0 && { borderTopColor: c.border, borderTopWidth: 1 }]}>
+            <View style={[s.pdfTile, { backgroundColor: c.badge }]}><Text style={[s.pdfText, { color: c.gold }]}>PDF</Text></View>
+            <View style={s.docDetails}><Text style={[s.docTitle, { color: c.text }]} numberOfLines={1}>{item.title}</Text><Text style={[s.docMeta, { color: c.muted }]}>{item.date} · {item.size}</Text><View style={s.sharedLine}><Users size={11} color={c.greenText} /><Text style={[s.sharedText, { color: c.greenText }]}>{item.shared}</Text></View></View>
+            <ChevronRight size={19} color={c.text} style={s.downloadIcon} />
+          </TouchableOpacity>)}
+          {visibleDocuments.length === 0 ? <View style={s.emptyState}><FileText size={20} color={c.muted} /><Text style={[s.docMeta, { color: c.muted }]}>No documents match your search.</Text></View> : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -100,4 +110,16 @@ const s = StyleSheet.create({
   requestTitle: { fontSize: 10, fontWeight: '700', marginBottom: 3 },
   requestDue: { fontSize: 8 },
   uploadLabel: { fontSize: 9 },
+  monthTitle: { fontFamily: 'Georgia', fontSize: 18, marginBottom: 10 },
+  documentList: { borderWidth: 1 },
+  documentRow: { minHeight: 73, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  pdfTile: { width: 38, height: 44, alignItems: 'center', justifyContent: 'center' },
+  pdfText: { fontSize: 8, fontWeight: '600' },
+  docDetails: { flex: 1, justifyContent: 'center' },
+  docTitle: { fontSize: 10, fontWeight: '700', marginBottom: 5 },
+  docMeta: { fontSize: 8, marginBottom: 3 },
+  sharedLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  sharedText: { fontSize: 8 },
+  downloadIcon: { transform: [{ rotate: '90deg' }] },
+  emptyState: { minHeight: 76, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
 });
