@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Bell, Sun } from 'lucide-react-native';
@@ -23,6 +23,13 @@ export default function ClientMessagesScreen() {
           <View style={[s.avatarSmall, { backgroundColor: c.green }]}><Text style={[s.avatarText, { color: c.text }]}>{initials}</Text></View>
         </View>
       </View>
+
+      <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={0}>
+        <View style={[s.conversationHeader, { borderBottomColor: c.border }]}>
+          <View style={[s.lawyerAvatar, { backgroundColor: c.avatar }]}><Text style={[s.lawyerInitials, { color: c.avatarText }]}>JP</Text></View>
+          <View style={s.flex}><Text style={[s.lawyerName, { color: c.text }]}>John Perera</Text><Text style={[s.caseSubtitle, { color: c.muted }]}>Case #2026/145 · Secure correspondence</Text></View>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -42,4 +49,9 @@ const s = StyleSheet.create({
   roundButton: { width: 39, height: 39, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   avatarSmall: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 11, fontWeight: '700' },
+  conversationHeader: { minHeight: 78, marginHorizontal: 20, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1 },
+  lawyerAvatar: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  lawyerInitials: { fontSize: 11, fontWeight: '600' },
+  lawyerName: { fontFamily: 'Georgia', fontSize: 15, marginBottom: 3 },
+  caseSubtitle: { fontSize: 8 },
 });
