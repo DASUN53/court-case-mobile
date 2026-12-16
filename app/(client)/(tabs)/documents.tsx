@@ -1,17 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, Sun } from 'lucide-react-native';
+import * as DocumentPicker from 'expo-document-picker';
+import { Bell, Check, Sun, Upload } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
 export default function ClientDocumentsScreen() {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useAppTheme();
+  const [selectedFile, setSelectedFile] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const c = isDark ? palette.dark : palette.light;
   const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
+
+  const chooseDocument = async () => {
+    const result = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: false });
+    if (!result.canceled) {
+      setSelectedFile(result.assets[0] ?? null);
+      setSubmitted(false);
+    }
+  };
 
   return (
     <SafeAreaView style={[s.screen, { backgroundColor: c.bg }]} edges={['top']}>
@@ -25,7 +36,10 @@ export default function ClientDocumentsScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Text style={[s.kicker, s.pageKicker, { color: c.gold }]}>SHARED WITH YOU</Text>
+        <View style={s.titleRow}><Text style={[s.pageTitle, { color: c.text }]}>Documents</Text><TouchableOpacity accessibilityLabel={selectedFile ? 'Document selected' : 'Upload a PDF'} onPress={chooseDocument} style={[s.uploadButton, { backgroundColor: c.gold }]}>{selectedFile ? <Check size={20} color={c.onGold} /> : <Upload size={20} color={c.onGold} />}</TouchableOpacity></View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -45,4 +59,8 @@ const s = StyleSheet.create({
   avatarSmall: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 11, fontWeight: '700' },
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 32 },
+  pageKicker: { marginBottom: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 15 },
+  pageTitle: { fontFamily: 'Georgia', fontSize: 37, lineHeight: 44 },
+  uploadButton: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });
