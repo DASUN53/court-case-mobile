@@ -41,7 +41,7 @@ export default function ClientTabsLayout() {
       <Tabs.Screen
         name="directory"
         options={{
-          title: 'Directory',
+          title: 'My Cases',
           tabBarIcon: ({ color }) => <BriefcaseBusiness size={20} color={color} />,
         }}
       />
