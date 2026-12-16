@@ -50,6 +50,21 @@ export default function ClientDocumentsScreen() {
         <Text style={[s.kicker, s.pageKicker, { color: c.gold }]}>SHARED WITH YOU</Text>
         <View style={s.titleRow}><Text style={[s.pageTitle, { color: c.text }]}>Documents</Text><TouchableOpacity accessibilityLabel={selectedFile ? 'Document selected' : 'Upload a PDF'} onPress={chooseDocument} style={[s.uploadButton, { backgroundColor: c.gold }]}>{selectedFile ? <Check size={20} color={c.onGold} /> : <Upload size={20} color={c.onGold} />}</TouchableOpacity></View>
 
+        {selectedFile ? (
+          <View style={[s.readyCard, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <View style={[s.successCircle, { backgroundColor: c.successBg }]}><Check size={19} color={c.success} /></View>
+            <Text style={[s.readyTitle, { color: c.text }]}>{submitted ? 'Document submitted' : 'Document ready'}</Text>
+            <Text style={[s.readySubtitle, { color: c.muted }]}>{submitted ? 'Your proof of residence has been submitted to John Perera.' : 'Proof of residence is linked to Case #2026/145.'}</Text>
+            <View style={s.readyFileRow}>
+              <FileText size={17} color={c.text} />
+              <View style={s.readyFileDetails}><Text numberOfLines={1} style={[s.readyFileName, { color: c.text }]}>{selectedFile.name}</Text><Text style={[s.readyFileMeta, { color: c.muted }]}>{selectedFile.size ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB` : 'PDF'} · Ready to submit</Text></View>
+              <Text style={[s.readyPercent, { color: c.text }]}>100%</Text>
+            </View>
+            <TouchableOpacity activeOpacity={0.85} onPress={() => setSubmitted(true)} style={[s.submitButton, { backgroundColor: c.gold }]}><Text style={[s.submitText, { color: c.onGold }]}>{submitted ? 'Submitted to John Perera' : 'Submit to John Perera'}</Text></TouchableOpacity>
+            <TouchableOpacity onPress={chooseDocument} style={s.replaceFile}><Text style={[s.replaceFileText, { color: c.muted }]}>Choose a different PDF</Text></TouchableOpacity>
+          </View>
+        ) : <>
+
         <View style={[s.searchBox, { backgroundColor: c.surface, borderColor: c.border }]}><Search size={17} color={c.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="Search documents" placeholderTextColor={c.muted} style={[s.searchInput, { color: c.text }]} returnKeyType="search" /></View>
 
         <View style={s.metaRow}>
@@ -73,6 +88,7 @@ export default function ClientDocumentsScreen() {
           </TouchableOpacity>)}
           {visibleDocuments.length === 0 ? <View style={s.emptyState}><FileText size={20} color={c.muted} /><Text style={[s.docMeta, { color: c.muted }]}>No documents match your search.</Text></View> : null}
         </View>
+        </>}
       </ScrollView>
     </SafeAreaView>
   );
@@ -97,6 +113,19 @@ const s = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 15 },
   pageTitle: { fontFamily: 'Georgia', fontSize: 37, lineHeight: 44 },
   uploadButton: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  readyCard: { minHeight: 312, borderWidth: 1, alignItems: 'center', paddingHorizontal: 18, paddingTop: 28, paddingBottom: 16, marginTop: 13 },
+  successCircle: { width: 50, height: 50, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  readyTitle: { fontFamily: 'Georgia', fontSize: 22, marginBottom: 5 },
+  readySubtitle: { fontSize: 10, textAlign: 'center', lineHeight: 15 },
+  readyFileRow: { width: '100%', minHeight: 47, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 19, marginBottom: 14 },
+  readyFileDetails: { flex: 1 },
+  readyFileName: { fontSize: 10, fontWeight: '700', marginBottom: 4 },
+  readyFileMeta: { fontSize: 8 },
+  readyPercent: { fontSize: 10, fontWeight: '700' },
+  submitButton: { width: '100%', height: 51, borderRadius: 2, alignItems: 'center', justifyContent: 'center' },
+  submitText: { fontSize: 14, fontWeight: '700' },
+  replaceFile: { paddingVertical: 10, paddingHorizontal: 12 },
+  replaceFileText: { fontSize: 9, textDecorationLine: 'underline' },
   searchBox: { height: 45, borderWidth: 1, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 13 },
   searchInput: { flex: 1, height: '100%', fontSize: 12, paddingVertical: 0 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 21 },
