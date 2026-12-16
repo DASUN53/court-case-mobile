@@ -28,6 +28,11 @@ export default function ClientMoreScreen() {
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <Text style={[s.pageKicker, { color: c.gold }]}>ACCOUNT &amp; PRACTICE</Text>
         <Text style={[s.pageTitle, { color: c.text }]}>More</Text>
+
+        <View style={[s.profileCard, { backgroundColor: c.green }]}>
+          <View style={[s.profileAvatar, { backgroundColor: c.avatarBg }]}><Text style={[s.profileInitials, { color: c.avatarText }]}>{initials}</Text></View>
+          <View style={s.flex}><Text style={[s.profileName, { color: c.text }]}>{user?.full_name || 'Sarah Fernando'}</Text><Text style={[s.profileDetail, { color: c.muted }]}>{user?.email || 'Client account'}</Text></View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -50,4 +55,10 @@ const s = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 29, paddingBottom: 30 },
   pageKicker: { fontSize: 9, letterSpacing: 2, fontWeight: '700', marginBottom: 17 },
   pageTitle: { fontFamily: 'Georgia', fontSize: 38, lineHeight: 45, marginBottom: 14 },
+  profileCard: { minHeight: 98, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, marginBottom: 14 },
+  profileAvatar: { width: 58, height: 58, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  profileInitials: { fontFamily: 'Georgia', fontSize: 17 },
+  flex: { flex: 1 },
+  profileName: { fontFamily: 'Georgia', fontSize: 17, marginBottom: 5 },
+  profileDetail: { fontSize: 9 },
 });
