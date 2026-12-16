@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, ChevronRight, Sun, Upload } from 'lucide-react-native';
+import { Bell, ChevronRight, MessageCircle, Sun, Upload } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -61,6 +61,12 @@ export default function ClientDashboard() {
           <View style={[s.timeline, { borderColor: c.border }]}><View style={[s.dot, { borderColor: c.gold, backgroundColor: c.bg }]} /></View>
           <View style={s.updateContent}><Text style={[s.actionTitle, { color: c.text }]}>Hearing date confirmed</Text><Text style={[s.smallCopy, { color: c.muted }]}>18 August at District Court of Colombo</Text><Text style={[s.timestamp, { color: c.muted }]}>Yesterday, 3:42 PM</Text></View>
         </TouchableOpacity>
+
+        <View style={[s.lawyerRow, { borderTopColor: c.border }]}>
+          <View style={[s.lawyerAvatar, { backgroundColor: c.avatar }]}><Text style={[s.avatarText, { color: c.avatarText }]}>JP</Text></View>
+          <View style={s.flexOne}><Text style={[s.lawyerKicker, { color: c.gold }]}>YOUR ATTORNEY-AT-LAW</Text><Text style={[s.lawyerName, { color: c.text }]}>John Perera</Text><Text style={[s.smallCopy, { color: c.muted }]}>Perera &amp; Associates</Text></View>
+          <TouchableOpacity accessibilityLabel="Message your lawyer" onPress={() => router.push('/(client)/(tabs)/messages' as never)} style={[s.messageButton, { borderColor: c.border }]}><MessageCircle size={19} color={c.text} /></TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -110,4 +116,9 @@ const s = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, position: 'absolute', left: -5.5, top: 1 },
   updateContent: { paddingLeft: 0, paddingBottom: 12 },
   timestamp: { fontSize: 8, marginTop: 5 },
+  lawyerRow: { borderTopWidth: 1, paddingTop: 21, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  lawyerAvatar: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  lawyerKicker: { fontSize: 7, letterSpacing: 1 },
+  lawyerName: { fontFamily: 'Georgia', fontSize: 14, marginVertical: 3 },
+  messageButton: { width: 39, height: 39, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });
