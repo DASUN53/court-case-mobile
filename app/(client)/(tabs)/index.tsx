@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, ChevronRight, Sun } from 'lucide-react-native';
+import { Bell, ChevronRight, Sun, Upload } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -48,6 +48,13 @@ export default function ClientDashboard() {
           <View style={s.flexOne}><Text style={[s.actionTitle, { color: c.text }]}>District Court of Colombo</Text><Text style={[s.smallCopy, { color: c.muted }]}>Tuesday · 9:30 AM</Text><Text style={[s.goldCopy, { color: c.gold }]}>Your attendance is required</Text></View>
           <ChevronRight size={20} color={c.text} />
         </TouchableOpacity>
+
+        <Text style={[s.heading, { color: c.text }]}>Action required</Text>
+        <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/(client)/(tabs)/appointments' as never)} style={[s.actionCard, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <View style={[s.uploadTile, { backgroundColor: c.badge }]}><Upload size={19} color={c.gold} /></View>
+          <View style={s.flexOne}><Text style={[s.actionTitle, { color: c.text }]}>Upload proof of residence</Text><Text style={[s.smallCopy, { color: c.muted }]}>Requested by John Perera · Due 20 Aug</Text></View>
+          <ChevronRight size={20} color={c.text} />
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -88,4 +95,5 @@ const s = StyleSheet.create({
   actionTitle: { fontSize: 12, fontWeight: '700', marginBottom: 5 },
   smallCopy: { fontSize: 9, lineHeight: 14 },
   goldCopy: { fontSize: 9, marginTop: 3 },
+  uploadTile: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 });
