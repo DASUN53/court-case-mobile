@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import * as DocumentPicker from 'expo-document-picker';
 import { ArrowDownToLine, ArrowUp, Bell, FileText, Plus, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
@@ -27,6 +28,15 @@ export default function ClientMessagesScreen() {
     if (!text) return;
     setMessages((current) => [...current, { id: `${Date.now()}`, sender: 'client', kind: 'text', content: text, time: 'Now · Delivered' }]);
     setDraft('');
+  };
+
+  const addAttachment = async () => {
+    const result = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: false });
+    if (result.canceled) return;
+    const file = result.assets[0];
+    if (!file) return;
+    const size = file.size ? `${Math.round(file.size / 1024)} KB` : 'File attached';
+    setMessages((current) => [...current, { id: `${Date.now()}`, sender: 'client', kind: 'file', content: file.name, time: `${file.mimeType?.split('/')[1]?.toUpperCase() ?? 'FILE'} · ${size}` }]);
   };
 
   return (
@@ -64,7 +74,7 @@ export default function ClientMessagesScreen() {
         </ScrollView>
 
         <View style={[s.composer, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <TouchableOpacity accessibilityLabel="Attach a file" style={s.attachButton}><Plus size={18} color={c.text} /></TouchableOpacity>
+          <TouchableOpacity accessibilityLabel="Attach a file" onPress={addAttachment} style={s.attachButton}><Plus size={18} color={c.text} /></TouchableOpacity>
           <TextInput value={draft} onChangeText={setDraft} placeholder="Write a message..." placeholderTextColor={c.muted} style={[s.input, { color: c.text }]} multiline maxLength={1000} onSubmitEditing={sendMessage} blurOnSubmit={false} />
           <TouchableOpacity accessibilityLabel="Send message" onPress={sendMessage} disabled={!draft.trim()} style={[s.sendButton, { backgroundColor: c.gold, opacity: draft.trim() ? 1 : 0.88 }]}><ArrowUp size={19} color={c.onGold} /></TouchableOpacity>
         </View>
