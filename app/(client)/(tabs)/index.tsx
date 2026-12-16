@@ -55,6 +55,12 @@ export default function ClientDashboard() {
           <View style={s.flexOne}><Text style={[s.actionTitle, { color: c.text }]}>Upload proof of residence</Text><Text style={[s.smallCopy, { color: c.muted }]}>Requested by John Perera · Due 20 Aug</Text></View>
           <ChevronRight size={20} color={c.text} />
         </TouchableOpacity>
+
+        <View style={s.sectionHeader}><Text style={[s.heading, s.noMargin, { color: c.text }]}>Recent updates</Text><TouchableOpacity onPress={() => router.push('/(client)/(tabs)/appointments' as never)}><Text style={[s.viewAll, { color: c.gold }]}>View all</Text></TouchableOpacity></View>
+        <TouchableOpacity onPress={() => router.push('/(client)/(tabs)/appointments' as never)} style={s.updateRow}>
+          <View style={[s.timeline, { borderColor: c.border }]}><View style={[s.dot, { borderColor: c.gold, backgroundColor: c.bg }]} /></View>
+          <View style={s.updateContent}><Text style={[s.actionTitle, { color: c.text }]}>Hearing date confirmed</Text><Text style={[s.smallCopy, { color: c.muted }]}>18 August at District Court of Colombo</Text><Text style={[s.timestamp, { color: c.muted }]}>Yesterday, 3:42 PM</Text></View>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -96,4 +102,12 @@ const s = StyleSheet.create({
   smallCopy: { fontSize: 9, lineHeight: 14 },
   goldCopy: { fontSize: 9, marginTop: 3 },
   uploadTile: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 11 },
+  noMargin: { marginBottom: 0 },
+  viewAll: { fontSize: 10, textDecorationLine: 'underline' },
+  updateRow: { flexDirection: 'row', minHeight: 91 },
+  timeline: { width: 20, borderLeftWidth: 1, marginLeft: 4 },
+  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, position: 'absolute', left: -5.5, top: 1 },
+  updateContent: { paddingLeft: 0, paddingBottom: 12 },
+  timestamp: { fontSize: 8, marginTop: 5 },
 });
