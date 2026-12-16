@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, Sun } from 'lucide-react-native';
+import { Bell, ChevronRight, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -41,6 +41,13 @@ export default function ClientDashboard() {
             <Text style={[s.statusCopy, { color: c.muted }]}>Your lawyer is preparing witness documents before the next court appearance.</Text>
           </View>
         </TouchableOpacity>
+
+        <Text style={[s.heading, { color: c.text }]}>Next court appearance</Text>
+        <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/(client)/(tabs)/appointments' as never)} style={[s.actionCard, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <View style={[s.dateTile, { backgroundColor: c.green }]}><Text style={[s.dateNumber, { color: c.text }]}>18</Text><Text style={[s.dateMonth, { color: c.muted }]}>AUG</Text></View>
+          <View style={s.flexOne}><Text style={[s.actionTitle, { color: c.text }]}>District Court of Colombo</Text><Text style={[s.smallCopy, { color: c.muted }]}>Tuesday · 9:30 AM</Text><Text style={[s.goldCopy, { color: c.gold }]}>Your attendance is required</Text></View>
+          <ChevronRight size={20} color={c.text} />
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -72,4 +79,13 @@ const s = StyleSheet.create({
   statusBox: { paddingHorizontal: 13, paddingVertical: 12 },
   statusTitle: { fontSize: 11, fontWeight: '700', marginBottom: 7 },
   statusCopy: { fontSize: 11, lineHeight: 17 },
+  heading: { fontFamily: 'Georgia', fontSize: 20, marginBottom: 10 },
+  actionCard: { minHeight: 80, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 25 },
+  dateTile: { width: 48, height: 53, alignItems: 'center', justifyContent: 'center' },
+  dateNumber: { fontFamily: 'Georgia', fontSize: 14 },
+  dateMonth: { fontSize: 8, letterSpacing: 1, marginTop: 1 },
+  flexOne: { flex: 1 },
+  actionTitle: { fontSize: 12, fontWeight: '700', marginBottom: 5 },
+  smallCopy: { fontSize: 9, lineHeight: 14 },
+  goldCopy: { fontSize: 9, marginTop: 3 },
 });
