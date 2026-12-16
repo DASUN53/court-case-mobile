@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, Search, Sun } from 'lucide-react-native';
+import { Bell, CalendarDays, Search, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -57,6 +57,8 @@ export default function ClientCasesScreen() {
             <View style={s.cardTop}><View style={[s.statusBadge, { backgroundColor: c.badge }]}><Text style={[s.statusText, { color: c.gold }]}>{item.statusLabel}</Text></View><Text style={[s.caseId, { color: c.muted }]}>{item.id}</Text></View>
             <Text style={[s.caseTitle, { color: c.text }]}>{item.title}</Text>
             <Text style={[s.court, { color: c.muted }]}>{item.court}</Text>
+            {item.lawyer ? <View style={s.lawyerRow}><View style={[s.lawyerAvatar, { backgroundColor: c.avatar }]}><Text style={[s.lawyerInitials, { color: c.avatarText }]}>{item.initials}</Text></View><View><Text style={[s.lawyerLabel, { color: c.muted }]}>ATTORNEY-AT-LAW</Text><Text style={[s.lawyerName, { color: c.text }]}>{item.lawyer}</Text></View></View> : null}
+            <View style={[s.cardFooter, { borderTopColor: c.border }]}><View style={s.dateDescription}><CalendarDays size={17} color={c.text} /><Text style={[s.footerLabel, { color: c.muted }]}>{item.nextLabel}</Text></View><Text style={[s.footerDate, { color: c.text }]}>{item.nextDate}</Text></View>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -93,4 +95,13 @@ const s = StyleSheet.create({
   caseId: { fontSize: 8 },
   caseTitle: { fontFamily: 'Georgia', fontSize: 18, lineHeight: 24, marginBottom: 2 },
   court: { fontSize: 10, lineHeight: 15 },
+  lawyerRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 15, marginBottom: 14 },
+  lawyerAvatar: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  lawyerInitials: { fontSize: 11, fontWeight: '600' },
+  lawyerLabel: { fontSize: 7, letterSpacing: 0.7, marginBottom: 3 },
+  lawyerName: { fontSize: 9, fontWeight: '600' },
+  cardFooter: { minHeight: 48, borderTopWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  dateDescription: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  footerLabel: { fontSize: 9 },
+  footerDate: { fontSize: 8, fontWeight: '600' },
 });
