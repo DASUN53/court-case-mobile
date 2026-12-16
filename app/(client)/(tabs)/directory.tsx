@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -8,6 +8,13 @@ import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
 type CaseStatus = 'Active' | 'Pending' | 'Scheduled';
+type CaseItem = { id: string; title: string; court: string; status: CaseStatus; statusLabel: string; nextLabel: string; nextDate: string; lawyer?: string; initials?: string };
+const cases: CaseItem[] = [
+  { id: '#2026/145', title: 'Estate Dispute & Inheritance', court: 'District Court of Colombo', status: 'Active', statusLabel: 'HEARING SCHEDULED', nextLabel: 'Next hearing', nextDate: '18 Aug 2026, 9:30 AM', lawyer: 'John Perera', initials: 'JP' },
+  { id: '#2026/098', title: 'Fernando v. Silva', court: 'Court of Appeal, Colombo', status: 'Active', statusLabel: 'ACTIVE · REVIEW', nextLabel: 'Filing deadline', nextDate: '24 Aug 2026' },
+  { id: '#2026/077', title: 'Property Boundary Matter', court: 'District Court of Gampaha', status: 'Pending', statusLabel: 'DOCUMENT REVIEW', nextLabel: 'Status update', nextDate: 'Awaiting review' },
+  { id: '#2026/062', title: 'Commercial Lease Dispute', court: 'Commercial High Court, Colombo', status: 'Scheduled', statusLabel: 'HEARING SCHEDULED', nextLabel: 'Next hearing', nextDate: '02 Sep 2026, 10:00 AM' },
+];
 
 export default function ClientCasesScreen() {
   const { user } = useAuth();
@@ -16,6 +23,7 @@ export default function ClientCasesScreen() {
   const [query, setQuery] = useState('');
   const c = isDark ? palette.dark : palette.light;
   const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
+  const visibleCases = useMemo(() => cases.filter((item) => item.status === filter && `${item.title} ${item.court} ${item.id}`.toLowerCase().includes(query.trim().toLowerCase())), [filter, query]);
   const counts: Record<CaseStatus, number> = { Active: 12, Pending: 3, Scheduled: 5 };
 
   return (
@@ -43,6 +51,14 @@ export default function ClientCasesScreen() {
           const selected = filter === status;
           return <TouchableOpacity key={status} onPress={() => setFilter(status)} style={[s.filter, { backgroundColor: selected ? c.gold : 'transparent', borderColor: selected ? c.gold : c.border }]}><Text style={[s.filterText, { color: selected ? c.onGold : c.text }]}>{status} · {counts[status]}</Text></TouchableOpacity>;
         })}</View>
+
+        {visibleCases.map((item) => (
+          <TouchableOpacity key={item.id} activeOpacity={0.82} onPress={() => router.push(`/(client)/case-tracking/${encodeURIComponent(item.id)}` as never)} style={[s.caseCard, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <View style={s.cardTop}><View style={[s.statusBadge, { backgroundColor: c.badge }]}><Text style={[s.statusText, { color: c.gold }]}>{item.statusLabel}</Text></View><Text style={[s.caseId, { color: c.muted }]}>{item.id}</Text></View>
+            <Text style={[s.caseTitle, { color: c.text }]}>{item.title}</Text>
+            <Text style={[s.court, { color: c.muted }]}>{item.court}</Text>
+          </TouchableOpacity>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );
@@ -70,4 +86,11 @@ const s = StyleSheet.create({
   filters: { flexDirection: 'row', gap: 7, marginBottom: 19 },
   filter: { minHeight: 30, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   filterText: { fontSize: 9 },
+  caseCard: { borderWidth: 1, paddingHorizontal: 16, paddingTop: 15, marginBottom: 12 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  statusBadge: { paddingHorizontal: 7, paddingVertical: 6 },
+  statusText: { fontSize: 8, letterSpacing: 1, fontWeight: '600' },
+  caseId: { fontSize: 8 },
+  caseTitle: { fontFamily: 'Georgia', fontSize: 18, lineHeight: 24, marginBottom: 2 },
+  court: { fontSize: 10, lineHeight: 15 },
 });
