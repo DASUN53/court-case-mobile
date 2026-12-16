@@ -7,12 +7,16 @@ import { Bell, Search, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
+type CaseStatus = 'Active' | 'Pending' | 'Scheduled';
+
 export default function ClientCasesScreen() {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useAppTheme();
+  const [filter, setFilter] = useState<CaseStatus>('Active');
   const [query, setQuery] = useState('');
   const c = isDark ? palette.dark : palette.light;
   const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
+  const counts: Record<CaseStatus, number> = { Active: 12, Pending: 3, Scheduled: 5 };
 
   return (
     <SafeAreaView style={[s.screen, { backgroundColor: c.bg }]} edges={['top']}>
@@ -34,6 +38,11 @@ export default function ClientCasesScreen() {
           <Search size={17} color={c.muted} />
           <TextInput value={query} onChangeText={setQuery} placeholder="Search by case, client or court" placeholderTextColor={c.muted} style={[s.searchInput, { color: c.text }]} returnKeyType="search" />
         </View>
+
+        <View style={s.filters}>{(['Active', 'Pending', 'Scheduled'] as CaseStatus[]).map((status) => {
+          const selected = filter === status;
+          return <TouchableOpacity key={status} onPress={() => setFilter(status)} style={[s.filter, { backgroundColor: selected ? c.gold : 'transparent', borderColor: selected ? c.gold : c.border }]}><Text style={[s.filterText, { color: selected ? c.onGold : c.text }]}>{status} · {counts[status]}</Text></TouchableOpacity>;
+        })}</View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -58,4 +67,7 @@ const s = StyleSheet.create({
   pageTitle: { fontFamily: 'Georgia', fontSize: 37, lineHeight: 45, marginBottom: 14 },
   searchBox: { height: 45, borderWidth: 1, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 13 },
   searchInput: { flex: 1, height: '100%', fontSize: 12, paddingVertical: 0 },
+  filters: { flexDirection: 'row', gap: 7, marginBottom: 19 },
+  filter: { minHeight: 30, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  filterText: { fontSize: 9 },
 });
