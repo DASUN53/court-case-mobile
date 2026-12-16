@@ -28,7 +28,20 @@ export default function ClientDashboard() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} />
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+        <Text style={[s.sectionLabel, { color: c.muted }]}>YOUR MATTER AT A GLANCE</Text>
+
+        <TouchableOpacity activeOpacity={0.85} onPress={() => router.push('/(client)/case-tracking/1' as never)} style={[s.caseCard, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <View style={[s.stageBadge, { backgroundColor: c.badge }]}><Text style={[s.stageText, { color: c.gold }]}>CURRENT STAGE · EVIDENCE</Text></View>
+          <Text style={[s.caseTitle, { color: c.text }]}>Estate Dispute &amp; Inheritance</Text>
+          <Text style={[s.caseId, { color: c.muted }]}>Case #2026/145</Text>
+          <View style={s.progressRow}>{[0, 1, 2, 3, 4].map((step) => <View key={step} style={[s.progress, { backgroundColor: step < 2 ? c.green : step === 2 ? c.gold : c.track }]} />)}</View>
+          <View style={[s.statusBox, { backgroundColor: c.surfaceAlt }]}>
+            <Text style={[s.statusTitle, { color: c.text }]}>What’s happening now</Text>
+            <Text style={[s.statusCopy, { color: c.muted }]}>Your lawyer is preparing witness documents before the next court appearance.</Text>
+          </View>
+        </TouchableOpacity>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -48,4 +61,15 @@ const s = StyleSheet.create({
   avatarSmall: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 11, fontWeight: '700' },
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 32 },
+  sectionLabel: { fontSize: 9, letterSpacing: 2.1, fontWeight: '600', marginBottom: 15 },
+  caseCard: { borderWidth: 1, padding: 20, marginBottom: 25 },
+  stageBadge: { alignSelf: 'flex-start', paddingHorizontal: 7, paddingVertical: 5, marginBottom: 20 },
+  stageText: { fontSize: 8, letterSpacing: 1.2, fontWeight: '600' },
+  caseTitle: { fontFamily: 'Georgia', fontSize: 26, lineHeight: 32, marginBottom: 4 },
+  caseId: { fontSize: 11, marginBottom: 21 },
+  progressRow: { flexDirection: 'row', gap: 4, marginBottom: 16 },
+  progress: { flex: 1, height: 3 },
+  statusBox: { paddingHorizontal: 13, paddingVertical: 12 },
+  statusTitle: { fontSize: 11, fontWeight: '700', marginBottom: 7 },
+  statusCopy: { fontSize: 11, lineHeight: 17 },
 });
