@@ -65,6 +65,13 @@ export default function ClientTabsLayout() {
           tabBarIcon: ({ color }) => <MessageSquare size={20} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="more"
+        options={{
+          title: 'More',
+          tabBarIcon: ({ color }) => <MoreHorizontal size={20} color={color} />,
+        }}
+      />
     </Tabs>
   );
 }
