@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowDownToLine, Bell, FileText, Sun } from 'lucide-react-native';
+import { ArrowDownToLine, ArrowUp, Bell, FileText, Plus, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -18,8 +18,16 @@ export default function ClientMessagesScreen() {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useAppTheme();
   const [messages, setMessages] = useState(initialMessages);
+  const [draft, setDraft] = useState('');
   const c = isDark ? palette.dark : palette.light;
   const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
+
+  const sendMessage = () => {
+    const text = draft.trim();
+    if (!text) return;
+    setMessages((current) => [...current, { id: `${Date.now()}`, sender: 'client', kind: 'text', content: text, time: 'Now · Delivered' }]);
+    setDraft('');
+  };
 
   return (
     <SafeAreaView style={[s.screen, { backgroundColor: c.bg }]} edges={['top']}>
@@ -54,6 +62,12 @@ export default function ClientMessagesScreen() {
             </View>
           ))}
         </ScrollView>
+
+        <View style={[s.composer, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <TouchableOpacity accessibilityLabel="Attach a file" style={s.attachButton}><Plus size={18} color={c.text} /></TouchableOpacity>
+          <TextInput value={draft} onChangeText={setDraft} placeholder="Write a message..." placeholderTextColor={c.muted} style={[s.input, { color: c.text }]} multiline maxLength={1000} onSubmitEditing={sendMessage} blurOnSubmit={false} />
+          <TouchableOpacity accessibilityLabel="Send message" onPress={sendMessage} disabled={!draft.trim()} style={[s.sendButton, { backgroundColor: c.gold, opacity: draft.trim() ? 1 : 0.88 }]}><ArrowUp size={19} color={c.onGold} /></TouchableOpacity>
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -90,4 +104,8 @@ const s = StyleSheet.create({
   fileCard: { minHeight: 47, borderWidth: 1, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 1, marginBottom: 8 },
   fileName: { fontSize: 9, fontWeight: '700', marginBottom: 3 },
   fileMeta: { fontSize: 7 },
+  composer: { minHeight: 48, marginHorizontal: 20, marginTop: 8, marginBottom: 16, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 4 },
+  attachButton: { width: 27, height: 38, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, maxHeight: 90, minHeight: 40, fontSize: 11, paddingHorizontal: 5, paddingTop: 11, paddingBottom: 8, textAlignVertical: 'center' },
+  sendButton: { width: 35, height: 35, alignItems: 'center', justifyContent: 'center' },
 });
