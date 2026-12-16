@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, BriefcaseBusiness, FileText, Calendar, MessageSquare } from 'lucide-react-native';
+import { Home, BriefcaseBusiness, FileText, MessageSquare } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function ClientTabsLayout() {
@@ -55,8 +55,7 @@ export default function ClientTabsLayout() {
       <Tabs.Screen
         name="appointments"
         options={{
-          title: 'Appointments',
-          tabBarIcon: ({ color }) => <Calendar size={20} color={color} />,
+          href: null,
         }}
       />
       <Tabs.Screen
