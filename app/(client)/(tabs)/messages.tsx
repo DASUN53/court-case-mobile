@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { Bell, Sun } from 'lucide-react-native';
+import { ArrowDownToLine, Bell, FileText, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -41,7 +41,13 @@ export default function ClientMessagesScreen() {
 
         <ScrollView style={s.messages} contentContainerStyle={s.messageContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <Text style={[s.todayLabel, { color: c.muted }]}>TODAY</Text>
-          {messages.filter((message) => message.kind === 'text').map((message) => (
+          {messages.map((message) => message.kind === 'file' ? (
+            <TouchableOpacity key={message.id} activeOpacity={0.8} onPress={() => Alert.alert('Attachment', `${message.content} is attached to this conversation.`)} style={[s.fileCard, { backgroundColor: c.surface, borderColor: c.border }]}>
+              <FileText size={17} color={c.text} />
+              <View style={s.flex}><Text style={[s.fileName, { color: c.text }]} numberOfLines={1}>{message.content}</Text><Text style={[s.fileMeta, { color: c.muted }]}>{message.time}</Text></View>
+              <ArrowDownToLine size={17} color={c.text} />
+            </TouchableOpacity>
+          ) : (
             <View key={message.id} style={[s.messageBubble, message.sender === 'client' ? [s.clientBubble, { backgroundColor: c.green }] : [s.lawyerBubble, { backgroundColor: c.surface, borderColor: c.border }]]}>
               <Text style={[s.messageText, { color: c.text }]}>{message.content}</Text>
               <Text style={[s.messageTime, { color: c.muted }]}>{message.time}</Text>
@@ -81,4 +87,7 @@ const s = StyleSheet.create({
   clientBubble: { alignSelf: 'flex-end', width: '84%' },
   messageText: { fontSize: 11, lineHeight: 17 },
   messageTime: { fontSize: 7, marginTop: 6 },
+  fileCard: { minHeight: 47, borderWidth: 1, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 1, marginBottom: 8 },
+  fileName: { fontSize: 9, fontWeight: '700', marginBottom: 3 },
+  fileMeta: { fontSize: 7 },
 });
