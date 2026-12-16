@@ -1,15 +1,16 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, Sun } from 'lucide-react-native';
+import { Bell, Search, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
 export default function ClientCasesScreen() {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useAppTheme();
+  const [query, setQuery] = useState('');
   const c = isDark ? palette.dark : palette.light;
   const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
 
@@ -25,7 +26,15 @@ export default function ClientCasesScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} />
+      <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Text style={[s.kicker, s.pageKicker, { color: c.gold }]}>YOUR LEGAL MATTERS</Text>
+        <Text style={[s.pageTitle, { color: c.text }]}>My Cases</Text>
+
+        <View style={[s.searchBox, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <Search size={17} color={c.muted} />
+          <TextInput value={query} onChangeText={setQuery} placeholder="Search by case, client or court" placeholderTextColor={c.muted} style={[s.searchInput, { color: c.text }]} returnKeyType="search" />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -45,4 +54,8 @@ const s = StyleSheet.create({
   avatarSmall: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 11, fontWeight: '700' },
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 30 },
+  pageKicker: { marginBottom: 3 },
+  pageTitle: { fontFamily: 'Georgia', fontSize: 37, lineHeight: 45, marginBottom: 14 },
+  searchBox: { height: 45, borderWidth: 1, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 13 },
+  searchInput: { flex: 1, height: '100%', fontSize: 12, paddingVertical: 0 },
 });
