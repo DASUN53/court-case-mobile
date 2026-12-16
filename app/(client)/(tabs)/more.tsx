@@ -46,6 +46,8 @@ export default function ClientMoreScreen() {
             <Text style={[s.menuLabel, { color: c.text }]}>{row.label}</Text><ChevronRight size={18} color={c.text} />
           </TouchableOpacity>)}
         </View>
+
+        <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/(lawyer)/(tabs)' as never)} style={[s.previewButton, { borderColor: c.gold }]}><Text style={[s.previewText, { color: c.gold }]}>Preview Lawyer experience</Text></TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -77,4 +79,6 @@ const s = StyleSheet.create({
   menu: { borderWidth: 1 },
   menuRow: { minHeight: 48, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   menuLabel: { fontSize: 10 },
+  previewButton: { height: 43, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
+  previewText: { fontSize: 9 },
 });
