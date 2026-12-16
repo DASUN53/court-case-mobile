@@ -25,7 +25,10 @@ export default function ClientMoreScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} />
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
+        <Text style={[s.pageKicker, { color: c.gold }]}>ACCOUNT &amp; PRACTICE</Text>
+        <Text style={[s.pageTitle, { color: c.text }]}>More</Text>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -45,4 +48,6 @@ const s = StyleSheet.create({
   smallAvatar: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   smallAvatarText: { fontSize: 11, fontWeight: '700' },
   content: { paddingHorizontal: 20, paddingTop: 29, paddingBottom: 30 },
+  pageKicker: { fontSize: 9, letterSpacing: 2, fontWeight: '700', marginBottom: 17 },
+  pageTitle: { fontFamily: 'Georgia', fontSize: 38, lineHeight: 45, marginBottom: 14 },
 });
