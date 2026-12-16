@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
-import { Bell, Sun } from 'lucide-react-native';
+import { Bell, ChevronRight, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
@@ -12,6 +12,11 @@ export default function ClientMoreScreen() {
   const { isDark, toggleTheme } = useAppTheme();
   const c = isDark ? colors.dark : colors.light;
   const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
+
+  const rows = [
+    { label: 'Appointments', onPress: () => router.push('/(client)/(tabs)/appointments' as never) },
+    { label: 'Notifications', onPress: () => router.push('/(client)/(tabs)/messages' as never) },
+  ];
 
   return (
     <SafeAreaView style={[s.screen, { backgroundColor: c.bg }]} edges={['top']}>
@@ -32,6 +37,12 @@ export default function ClientMoreScreen() {
         <View style={[s.profileCard, { backgroundColor: c.green }]}>
           <View style={[s.profileAvatar, { backgroundColor: c.avatarBg }]}><Text style={[s.profileInitials, { color: c.avatarText }]}>{initials}</Text></View>
           <View style={s.flex}><Text style={[s.profileName, { color: c.text }]}>{user?.full_name || 'Sarah Fernando'}</Text><Text style={[s.profileDetail, { color: c.muted }]}>{user?.email || 'Client account'}</Text></View>
+        </View>
+
+        <View style={[s.menu, { backgroundColor: c.surface, borderColor: c.border }]}>
+          {rows.map((row, index) => <TouchableOpacity key={row.label} onPress={row.onPress} style={[s.menuRow, index > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+            <Text style={[s.menuLabel, { color: c.text }]}>{row.label}</Text><ChevronRight size={18} color={c.text} />
+          </TouchableOpacity>)}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -61,4 +72,7 @@ const s = StyleSheet.create({
   flex: { flex: 1 },
   profileName: { fontFamily: 'Georgia', fontSize: 17, marginBottom: 5 },
   profileDetail: { fontSize: 9 },
+  menu: { borderWidth: 1 },
+  menuRow: { minHeight: 48, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  menuLabel: { fontSize: 10 },
 });
