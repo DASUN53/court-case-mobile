@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
@@ -16,6 +16,8 @@ export default function ClientMoreScreen() {
   const rows = [
     { label: 'Appointments', onPress: () => router.push('/(client)/(tabs)/appointments' as never) },
     { label: 'Notifications', onPress: () => router.push('/(client)/(tabs)/messages' as never) },
+    { label: 'Profile & privacy', onPress: () => Alert.alert('Profile & privacy', 'Your account details are managed securely in your client profile.') },
+    { label: 'Help & support', onPress: () => router.push('/(client)/(tabs)/messages' as never) },
   ];
 
   return (
