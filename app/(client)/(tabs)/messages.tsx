@@ -1,14 +1,23 @@
-import React from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Bell, Sun } from 'lucide-react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useAppTheme } from '@/context/ThemeContext';
 
+type Message = { id: string; sender: 'lawyer' | 'client'; kind: 'text' | 'file'; content: string; time: string; detail?: string };
+
+const initialMessages: Message[] = [
+  { id: '1', sender: 'lawyer', kind: 'text', content: 'Good morning. The hearing has been confirmed for 18 August at 9:30 AM.', time: '9:12 AM' },
+  { id: '2', sender: 'client', kind: 'text', content: 'Thank you. I’ll be there. I have also prepared the requested document.', time: '9:18 AM · Delivered' },
+  { id: '3', sender: 'client', kind: 'file', content: 'Notice of hearing.pdf', time: 'PDF · 284 KB' },
+];
+
 export default function ClientMessagesScreen() {
   const { user } = useAuth();
   const { isDark, toggleTheme } = useAppTheme();
+  const [messages, setMessages] = useState(initialMessages);
   const c = isDark ? palette.dark : palette.light;
   const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
 
@@ -29,6 +38,16 @@ export default function ClientMessagesScreen() {
           <View style={[s.lawyerAvatar, { backgroundColor: c.avatar }]}><Text style={[s.lawyerInitials, { color: c.avatarText }]}>JP</Text></View>
           <View style={s.flex}><Text style={[s.lawyerName, { color: c.text }]}>John Perera</Text><Text style={[s.caseSubtitle, { color: c.muted }]}>Case #2026/145 · Secure correspondence</Text></View>
         </View>
+
+        <ScrollView style={s.messages} contentContainerStyle={s.messageContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <Text style={[s.todayLabel, { color: c.muted }]}>TODAY</Text>
+          {messages.filter((message) => message.kind === 'text').map((message) => (
+            <View key={message.id} style={[s.messageBubble, message.sender === 'client' ? [s.clientBubble, { backgroundColor: c.green }] : [s.lawyerBubble, { backgroundColor: c.surface, borderColor: c.border }]]}>
+              <Text style={[s.messageText, { color: c.text }]}>{message.content}</Text>
+              <Text style={[s.messageTime, { color: c.muted }]}>{message.time}</Text>
+            </View>
+          ))}
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -54,4 +73,12 @@ const s = StyleSheet.create({
   lawyerInitials: { fontSize: 11, fontWeight: '600' },
   lawyerName: { fontFamily: 'Georgia', fontSize: 15, marginBottom: 3 },
   caseSubtitle: { fontSize: 8 },
+  messages: { flex: 1 },
+  messageContent: { paddingHorizontal: 20, paddingTop: 26, paddingBottom: 18 },
+  todayLabel: { fontSize: 8, textAlign: 'center', marginBottom: 26 },
+  messageBubble: { maxWidth: '100%', paddingHorizontal: 12, paddingTop: 11, paddingBottom: 9, marginBottom: 9 },
+  lawyerBubble: { alignSelf: 'flex-start', width: '100%', borderWidth: 1 },
+  clientBubble: { alignSelf: 'flex-end', width: '84%' },
+  messageText: { fontSize: 11, lineHeight: 17 },
+  messageTime: { fontSize: 7, marginTop: 6 },
 });
