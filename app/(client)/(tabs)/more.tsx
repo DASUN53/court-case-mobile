@@ -1,0 +1,48 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
+import { Bell, Sun } from 'lucide-react-native';
+import { useAuth } from '@/context/AuthContext';
+import { useAppTheme } from '@/context/ThemeContext';
+
+export default function ClientMoreScreen() {
+  const { user } = useAuth();
+  const { isDark, toggleTheme } = useAppTheme();
+  const c = isDark ? colors.dark : colors.light;
+  const initials = user?.full_name?.split(/\s+/).map((part) => part[0]).join('').slice(0, 2).toUpperCase() || 'SF';
+
+  return (
+    <SafeAreaView style={[s.screen, { backgroundColor: c.bg }]} edges={['top']}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <View style={[s.topbar, { borderBottomColor: c.border }]}>
+        <View><Text style={[s.headerKicker, { color: c.gold }]}>WELCOME BACK</Text><Text style={[s.headerName, { color: c.text }]}>{user?.full_name || 'Sarah Fernando'}</Text></View>
+        <View style={s.topActions}>
+          <TouchableOpacity accessibilityLabel="Toggle theme" onPress={toggleTheme} style={[s.roundButton, { borderColor: c.border }]}><Sun size={18} color={c.gold} /></TouchableOpacity>
+          <TouchableOpacity accessibilityLabel="Notifications" onPress={() => router.push('/(client)/(tabs)/messages' as never)} style={[s.roundButton, { borderColor: c.border }]}><Bell size={18} color={c.text} /></TouchableOpacity>
+          <View style={[s.smallAvatar, { backgroundColor: c.green }]}><Text style={[s.smallAvatarText, { color: c.text }]}>{initials}</Text></View>
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} />
+    </SafeAreaView>
+  );
+}
+
+const colors = {
+  dark: { bg: '#121411', surface: '#1D201D', border: '#343833', text: '#F1EFE9', muted: '#A3A49D', gold: '#D5B16A', green: '#20392E', avatarBg: '#294236', avatarText: '#E4E6DD' },
+  light: { bg: '#F7F5EF', surface: '#FFFFFF', border: '#DDD9CE', text: '#252620', muted: '#77786F', gold: '#A7813D', green: '#DDE9E0', avatarBg: '#C9D7CC', avatarText: '#364B3D' },
+};
+
+const s = StyleSheet.create({
+  screen: { flex: 1 },
+  topbar: { height: 86, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
+  headerKicker: { fontSize: 9, letterSpacing: 2, fontWeight: '700', marginBottom: 5 },
+  headerName: { fontFamily: 'Georgia', fontSize: 20 },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  roundButton: { width: 39, height: 39, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  smallAvatar: { width: 40, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  smallAvatarText: { fontSize: 11, fontWeight: '700' },
+  content: { paddingHorizontal: 20, paddingTop: 29, paddingBottom: 30 },
+});
