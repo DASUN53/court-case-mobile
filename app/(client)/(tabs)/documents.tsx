@@ -57,6 +57,12 @@ export default function ClientDocumentsScreen() {
           <Text style={[s.count, { color: c.muted }]}>4 documents</Text>
         </View>
         {showCaseOptions ? <View style={[s.caseOptions, { backgroundColor: c.surface, borderColor: c.border }]}>{(['Case #2026/145', 'All cases'] as CaseFilter[]).map((option) => <TouchableOpacity key={option} onPress={() => { setCaseFilter(option); setShowCaseOptions(false); }} style={s.caseOption}><Text style={[s.casePickerText, { color: c.text }]}>{option}</Text></TouchableOpacity>)}</View> : null}
+
+        <TouchableOpacity activeOpacity={0.85} onPress={chooseDocument} style={[s.requestCard, { backgroundColor: c.green }]}>
+          <Upload size={18} color={c.text} />
+          <View style={s.flexOne}><Text style={[s.requestTitle, { color: c.text }]}>Proof of residence requested</Text><Text style={[s.requestDue, { color: c.muted }]}>Due 20 August 2026</Text></View>
+          <Text style={[s.uploadLabel, { color: c.gold }]}>Upload</Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -89,4 +95,9 @@ const s = StyleSheet.create({
   count: { fontSize: 9 },
   caseOptions: { borderWidth: 1, marginTop: -16, marginBottom: 16 },
   caseOption: { paddingHorizontal: 10, paddingVertical: 10 },
+  requestCard: { minHeight: 56, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 27 },
+  flexOne: { flex: 1 },
+  requestTitle: { fontSize: 10, fontWeight: '700', marginBottom: 3 },
+  requestDue: { fontSize: 8 },
+  uploadLabel: { fontSize: 9 },
 });
