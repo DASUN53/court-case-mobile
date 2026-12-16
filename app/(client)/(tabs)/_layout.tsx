@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Home, BriefcaseBusiness, Calendar, MessageSquare } from 'lucide-react-native';
+import { Home, BriefcaseBusiness, FileText, Calendar, MessageSquare } from 'lucide-react-native';
 import { useAppTheme } from '@/src/context/ThemeContext';
 
 export default function ClientTabsLayout() {
@@ -43,6 +43,13 @@ export default function ClientTabsLayout() {
         options={{
           title: 'My Cases',
           tabBarIcon: ({ color }) => <BriefcaseBusiness size={20} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="documents"
+        options={{
+          title: 'Documents',
+          tabBarIcon: ({ color }) => <FileText size={20} color={color} />,
         }}
       />
       <Tabs.Screen
